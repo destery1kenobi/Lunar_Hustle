@@ -1,0 +1,3422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>LUNAR HUSTLE — Moon Colony Card Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #050810;
+  --deep: #0a0f1e;
+  --panel: #0d1528;
+  --surface: #111d35;
+  --rim: #1a2d50;
+  --cyan: #00e5ff;
+  --cyan-dim: #00a8bb;
+  --amber: #ffab00;
+  --green: #00e676;
+  --red: #ff1744;
+  --purple: #d500f9;
+  --purple-dim: #9900bb;
+  --text: #c8d8f0;
+  --muted: #7a96b8;
+  --glow-cyan: 0 0 20px rgba(0,229,255,0.4);
+  --glow-amber: 0 0 20px rgba(255,171,0,0.4);
+  --glow-green: 0 0 20px rgba(0,230,118,0.4);
+  --glow-red: 0 0 20px rgba(255,23,68,0.4);
+  --glow-purple: 0 0 20px rgba(213,0,249,0.4);
+  --card-w: 240px;
+  --card-h: 330px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; border-radius: 3px; }
+
+.skip-link {
+  position: absolute; top: -999px; left: 8px; z-index: 9999;
+  background: var(--cyan); color: var(--void);
+  font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 700;
+  padding: 10px 18px; border-radius: 4px; text-decoration: none;
+}
+.skip-link:focus { top: 8px; }
+
+body {
+  background: var(--void);
+  color: var(--text);
+  font-family: 'Exo 2', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  user-select: none;
+}
+
+/* ── STARFIELD ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    radial-gradient(1px 1px at 8% 12%, rgba(255,255,255,.8) 0%,transparent 100%),
+    radial-gradient(1px 1px at 22% 78%, rgba(255,255,255,.5) 0%,transparent 100%),
+    radial-gradient(1px 1px at 38% 35%, rgba(255,255,255,.7) 0%,transparent 100%),
+    radial-gradient(1px 1px at 55% 8%,  rgba(255,255,255,.4) 0%,transparent 100%),
+    radial-gradient(1px 1px at 71% 55%, rgba(255,255,255,.8) 0%,transparent 100%),
+    radial-gradient(1px 1px at 88% 22%, rgba(255,255,255,.5) 0%,transparent 100%),
+    radial-gradient(1px 1px at 14% 48%, rgba(255,255,255,.6) 0%,transparent 100%),
+    radial-gradient(1px 1px at 45% 88%, rgba(255,255,255,.4) 0%,transparent 100%),
+    radial-gradient(1px 1px at 93% 68%, rgba(255,255,255,.7) 0%,transparent 100%),
+    radial-gradient(1px 1px at 62% 42%, rgba(200,220,255,.5) 0%,transparent 100%),
+    radial-gradient(1px 1px at 30% 95%, rgba(255,255,255,.6) 0%,transparent 100%),
+    radial-gradient(1px 1px at 77% 15%, rgba(255,255,255,.8) 0%,transparent 100%),
+    radial-gradient(1px 1px at 5%  72%, rgba(255,255,255,.4) 0%,transparent 100%),
+    radial-gradient(1px 1px at 50% 58%, rgba(255,255,255,.3) 0%,transparent 100%),
+    radial-gradient(1px 1px at 84% 90%, rgba(200,220,255,.6) 0%,transparent 100%);
+}
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.active { display: flex; flex-direction: column; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp .4s ease both; }
+
+/* ══════════════════════════════════
+   INTRO SCREEN
+══════════════════════════════════ */
+#screen-intro {
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  position: relative; z-index: 1;
+}
+
+.intro-wrap {
+  max-width: 680px; width: 100%;
+  display: flex; flex-direction: column; align-items: center; gap: 24px;
+}
+
+.game-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(36px, 8vw, 72px);
+  font-weight: 900;
+  letter-spacing: .1em;
+  background: linear-gradient(135deg, var(--cyan) 0%, #fff 45%, var(--amber) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  text-align: center; line-height: 1.1;
+}
+
+.game-subtitle {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px; color: var(--muted);
+  letter-spacing: .22em; text-align: center; margin-top: -12px;
+}
+
+.moon-float {
+  font-size: 80px;
+  animation: float 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 30px rgba(200,220,255,.5));
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+.narrator-box {
+  background: linear-gradient(135deg,rgba(10,15,30,.95),rgba(13,21,40,.95));
+  border: 1px solid rgba(0,229,255,.2); border-radius: 10px;
+  padding: 18px 22px; position: relative; width: 100%;
+}
+.narrator-box::before {
+  content: 'MISSION CONTROL AI — LUNA-7';
+  font-family: 'Share Tech Mono', monospace; font-size: 11px;
+  letter-spacing: .18em; color: var(--cyan-dim);
+  position: absolute; top: -9px; left: 16px;
+  background: var(--deep); padding: 0 8px;
+}
+.narrator-text {
+  font-size: 15px; font-style: italic; line-height: 1.75; color: #9bb8d4;
+}
+.narrator-text::before { content: '" '; color: var(--cyan); font-style: normal; font-size: 17px; }
+.narrator-text::after  { content: ' "'; color: var(--cyan); font-style: normal; font-size: 17px; }
+
+.rule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px; width: 100%;
+}
+.rule-card {
+  background: var(--surface); border: 1px solid var(--rim);
+  border-radius: 8px; padding: 14px 12px;
+}
+.rule-icon { font-size: 26px; margin-bottom: 6px; }
+.rule-title {
+  font-family: 'Orbitron', sans-serif; font-size: 11px;
+  font-weight: 700; color: var(--cyan); letter-spacing: .1em;
+  text-transform: uppercase; margin-bottom: 5px;
+}
+.rule-text { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 13px 28px; border-radius: 5px; border: none;
+  font-family: 'Orbitron', sans-serif; font-size: 13px;
+  font-weight: 700; letter-spacing: .12em; cursor: pointer;
+  transition: all .2s; text-transform: uppercase; min-height: 48px;
+}
+.btn:disabled { opacity: .3; cursor: not-allowed; transform: none !important; }
+.btn-primary {
+  background: linear-gradient(135deg,#0055aa,var(--cyan));
+  color: var(--void); box-shadow: var(--glow-cyan);
+}
+.btn-primary:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(0,229,255,.6); }
+.btn-success {
+  background: linear-gradient(135deg,#005c2e,var(--green));
+  color: var(--void); box-shadow: var(--glow-green);
+}
+.btn-success:not(:disabled):hover { transform: translateY(-2px); }
+.btn-danger {
+  background: linear-gradient(135deg,#880020,var(--red));
+  color: #fff; box-shadow: var(--glow-red);
+}
+.btn-danger:not(:disabled):hover { transform: translateY(-2px); }
+.btn-ghost {
+  background: transparent; border: 1px solid var(--rim); color: var(--text);
+}
+.btn-ghost:not(:disabled):hover { border-color: var(--cyan); color: var(--cyan); }
+.btn-luck {
+  background: linear-gradient(135deg,#6a0080,var(--purple));
+  color: #fff; box-shadow: var(--glow-purple); position: relative; overflow: hidden;
+}
+.btn-luck:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(213,0,249,.6); }
+.btn-luck::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);
+  transform: translateX(-100%);
+  animation: luckSheen 2.5s ease infinite;
+}
+@keyframes luckSheen { 0%{transform:translateX(-100%)} 60%,100%{transform:translateX(200%)} }
+.btn-amber {
+  background: linear-gradient(135deg,#7a4800,var(--amber));
+  color: var(--void); box-shadow: var(--glow-amber);
+}
+.btn-amber:not(:disabled):hover { transform: translateY(-2px); }
+
+.btn-shoot-moon {
+  background: linear-gradient(135deg,#0a0f1e,#1a1a3e,#2a0a4e);
+  color: #fff; border: 1px solid rgba(200,180,255,.3);
+  box-shadow: 0 0 20px rgba(150,100,255,.2);
+  position: relative; overflow: hidden;
+}
+.btn-shoot-moon:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(200,180,255,.4);
+  border-color: rgba(200,180,255,.6);
+}
+.btn-shoot-moon::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.06) 0%, transparent 70%);
+  animation: moonPulse 3s ease infinite;
+}
+@keyframes moonPulse {
+  0%,100% { opacity:.4; transform:scale(1); }
+  50%      { opacity:1;  transform:scale(1.3); }
+}
+
+/* ══════════════════════════════════
+   ALLOCATE SCREEN
+══════════════════════════════════ */
+#screen-allocate {
+  min-height: 100vh; position: relative; z-index: 1;
+  padding: 24px 16px; align-items: center; justify-content: center;
+}
+.alloc-wrap { max-width: 520px; width: 100%; display: flex; flex-direction: column; gap: 20px; }
+
+.screen-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(22px,5vw,36px); font-weight: 900;
+  letter-spacing: .1em; text-align: center;
+  background: linear-gradient(135deg,var(--cyan),#fff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.panel {
+  background: var(--panel); border: 1px solid var(--rim);
+  border-radius: 10px; padding: 22px; position: relative; overflow: hidden;
+}
+.panel::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg,transparent,var(--cyan-dim),transparent); opacity: .5;
+}
+.panel-label {
+  font-family: 'Orbitron', sans-serif; font-size: 11px;
+  font-weight: 600; letter-spacing: .2em; color: var(--cyan);
+  text-transform: uppercase; margin-bottom: 18px;
+  display: flex; align-items: center; gap: 8px;
+}
+.panel-label::before {
+  content: ''; display: inline-block;
+  width: 3px; height: 11px; background: var(--cyan); border-radius: 1px;
+}
+
+.points-center {
+  text-align: center; margin-bottom: 20px;
+}
+.points-big {
+  font-family: 'Orbitron', sans-serif; font-size: 52px;
+  font-weight: 900; color: var(--amber);
+  text-shadow: var(--glow-amber); line-height: 1;
+}
+.points-label {
+  font-family: 'Share Tech Mono', monospace; font-size: 12px;
+  letter-spacing: .2em; color: var(--muted); margin-top: 4px;
+}
+
+.skill-alloc-row {
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: center; gap: 12px; margin-bottom: 14px;
+}
+.skill-name {
+  font-family: 'Orbitron', sans-serif; font-size: 13px;
+  font-weight: 700; letter-spacing: .08em;
+  display: flex; align-items: center; gap: 8px;
+}
+.skill-name.science    { color: var(--cyan); }
+.skill-name.engineering{ color: var(--amber); }
+.skill-name.resources  { color: var(--green); }
+.skill-name.luck       { color: var(--purple); }
+
+.alloc-controls { display: flex; align-items: center; gap: 10px; }
+.alloc-btn {
+  width: 44px; height: 44px; border-radius: 5px;
+  border: 1px solid var(--rim); background: var(--surface);
+  color: var(--text); font-size: 20px; cursor: pointer;
+  transition: all .15s; display: flex; align-items: center; justify-content: center;
+  font-family: 'Share Tech Mono', monospace;
+}
+.alloc-btn:hover { background: var(--rim); transform: scale(1.1); }
+.alloc-btn:active { transform: scale(.95); }
+
+.alloc-val {
+  font-family: 'Orbitron', sans-serif; font-size: 24px;
+  font-weight: 900; min-width: 36px; text-align: center;
+}
+.alloc-val.science    { color: var(--cyan); }
+.alloc-val.engineering{ color: var(--amber); }
+.alloc-val.resources  { color: var(--green); }
+.alloc-val.luck       { color: var(--purple); }
+
+.skill-tip { font-size: 12px; color: var(--muted); font-family: 'Share Tech Mono',monospace; margin-top: -10px; margin-bottom: 14px; padding-left: 4px; }
+
+.divider { height: 1px; background: linear-gradient(90deg,transparent,var(--rim),transparent); margin: 16px 0; }
+
+/* ══════════════════════════════════
+   REDRAW SCREEN
+══════════════════════════════════ */
+#screen-redraw {
+  min-height: 100vh; position: relative; z-index: 1;
+  padding: 24px 16px 120px; align-items: center; justify-content: center;
+}
+.redraw-wrap { max-width: 680px; width: 100%; display: flex; flex-direction: column; gap: 18px; }
+
+.hand-preview-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+}
+@media(min-width:500px){ .hand-preview-grid { grid-template-columns: repeat(6, 1fr); } }
+
+.preview-card {
+  background: var(--surface); border: 2px solid var(--rim);
+  border-radius: 8px; padding: 10px 8px; cursor: pointer;
+  transition: all .2s; text-align: center; position: relative;
+}
+.preview-card:hover { border-color: var(--cyan-dim); transform: translateY(-3px); }
+.preview-card.marked {
+  border-color: var(--red);
+  background: rgba(255,23,68,.08);
+}
+.preview-card.marked::after {
+  content: '✕'; position: absolute; top: 4px; right: 6px;
+  font-size: 13px; color: var(--red); font-weight: 900;
+}
+.preview-emoji { font-size: 24px; margin-bottom: 4px; }
+.preview-name {
+  font-family: 'Orbitron', sans-serif; font-size: 9px;
+  font-weight: 700; color: var(--text); line-height: 1.3;
+  margin-bottom: 4px; letter-spacing: .02em;
+}
+.preview-boost {
+  font-family: 'Share Tech Mono', monospace; font-size: 11px;
+  font-weight: 700; padding: 2px 5px; border-radius: 3px; display: inline-block;
+}
+.preview-boost.science    { background: rgba(0,229,255,.12); color: var(--cyan); }
+.preview-boost.engineering{ background: rgba(255,171,0,.12);  color: var(--amber); }
+.preview-boost.resources  { background: rgba(0,230,118,.12); color: var(--green); }
+.preview-boost.luck       { background: rgba(213,0,249,.12);  color: var(--purple); }
+.preview-boost.perm       { background: rgba(255,171,0,.18);  color: var(--amber); border: 1px solid rgba(255,171,0,.3); }
+
+.redraw-counter {
+  font-family: 'Orbitron', sans-serif; font-size: 28px;
+  font-weight: 900; color: var(--red); text-align: center;
+}
+.redraw-sub { font-family: 'Share Tech Mono',monospace; font-size: 13px; color: var(--muted); text-align: center; }
+
+/* ══════════════════════════════════
+   GAME SCREEN
+══════════════════════════════════ */
+#screen-game {
+  position: relative; z-index: 1;
+  padding: 8px 12px 20px;
+  flex-direction: column; gap: 6px;
+}
+
+/* HUD TOP */
+.hud-bar {
+  display: grid; grid-template-columns: repeat(5,1fr); gap: 8px;
+  max-width: 860px; width: 100%; margin: 0 auto;
+}
+.hud-chip {
+  background: var(--panel); border: 1px solid var(--rim);
+  border-radius: 7px; padding: 8px 6px; text-align: center;
+}
+.hud-chip-label {
+  font-family: 'Share Tech Mono',monospace; font-size: 10px;
+  letter-spacing: .12em; color: var(--muted); margin-bottom: 2px;
+}
+.hud-chip-val {
+  font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 800;
+}
+
+/* SKILLS MINI */
+.skills-mini {
+  max-width: 860px; width: 100%; margin: 0 auto;
+  background: var(--panel); border: 1px solid var(--rim);
+  border-radius: 8px; padding: 10px 14px;
+  display: grid; grid-template-columns: repeat(2,1fr); gap: 8px;
+}
+@media(min-width:600px){ .skills-mini { grid-template-columns: repeat(4,1fr); } }
+
+.skill-mini-row { display: flex; flex-direction: column; gap: 4px; }
+.skill-mini-label {
+  font-family: 'Orbitron', sans-serif; font-size: 10px;
+  font-weight: 700; letter-spacing: .1em;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.skill-mini-label.science    { color: var(--cyan); }
+.skill-mini-label.engineering{ color: var(--amber); }
+.skill-mini-label.resources  { color: var(--green); }
+.skill-mini-label.luck       { color: var(--purple); }
+
+.skill-bar-track {
+  height: 8px; background: var(--deep);
+  border-radius: 3px; border: 1px solid var(--rim); overflow: hidden;
+}
+.skill-bar-fill {
+  height: 100%; border-radius: 2px;
+  transition: width .5s cubic-bezier(.34,1.56,.64,1);
+}
+.skill-bar-fill.science    { background: linear-gradient(90deg,#007acc,var(--cyan)); box-shadow: var(--glow-cyan); }
+.skill-bar-fill.engineering{ background: linear-gradient(90deg,#8b5000,var(--amber)); box-shadow: var(--glow-amber); }
+.skill-bar-fill.resources  { background: linear-gradient(90deg,#005c2e,var(--green)); box-shadow: var(--glow-green); }
+.skill-bar-fill.luck       { background: linear-gradient(90deg,#6a0080,var(--purple)); box-shadow: var(--glow-purple); }
+
+/* CARD TABLE */
+.card-table {
+  max-width: 860px; width: 100%; margin: 0 auto;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+
+.deck-row {
+  display: flex; gap: 20px; align-items: flex-start; justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Deck pile */
+.deck-pile-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.deck-pile-label {
+  font-family: 'Orbitron', sans-serif; font-size: 11px;
+  font-weight: 700; letter-spacing: .12em; color: var(--muted);
+}
+.deck-pile {
+  width: var(--card-w); height: var(--card-h);
+  border-radius: 12px; position: relative; cursor: default;
+}
+.deck-back {
+  width: 100%; height: 100%; border-radius: 12px;
+  position: absolute; top: 0; left: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 42px;
+  border: 2px solid var(--rim);
+}
+.deck-back.hazard {
+  background: repeating-linear-gradient(45deg,#140a0f,#140a0f 10px,#1a0d14 10px,#1a0d14 20px);
+  border-color: rgba(255,23,68,.4);
+  box-shadow: 0 0 20px rgba(255,23,68,.15), inset 0 0 30px rgba(255,23,68,.05);
+}
+.deck-back.resource {
+  background: repeating-linear-gradient(45deg,#071410,#071410 10px,#091a14 10px,#091a14 20px);
+  border-color: rgba(0,230,118,.4);
+  box-shadow: 0 0 20px rgba(0,230,118,.15), inset 0 0 30px rgba(0,230,118,.05);
+}
+.deck-count {
+  font-family: 'Orbitron', sans-serif; font-size: 13px;
+  font-weight: 800; color: var(--amber);
+}
+
+/* Shadow cards under deck for depth */
+.deck-shadow {
+  position: absolute; border-radius: 12px; border: 1px solid var(--rim);
+}
+
+/* Played card area */
+.played-area {
+  display: flex; gap: 16px; align-items: flex-start;
+  flex-wrap: wrap; justify-content: center;
+}
+
+/* THE GAME CARD */
+.game-card-wrap {
+  width: var(--card-w); position: relative;
+  perspective: 800px;
+}
+.game-card {
+  width: 100%; height: var(--card-h);
+  border-radius: 12px; position: relative;
+  transform-style: preserve-3d;
+  transition: transform .6s cubic-bezier(.4,0,.2,1);
+  cursor: pointer;
+}
+.game-card.flipped { transform: rotateY(180deg); }
+.game-card-face, .game-card-back {
+  position: absolute; inset: 0; border-radius: 12px;
+  backface-visibility: hidden; overflow: hidden;
+}
+.game-card-back {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38px;
+}
+.game-card-back.hazard {
+  background: repeating-linear-gradient(45deg,#140a0f,#140a0f 10px,#1a0d14 10px,#1a0d14 20px);
+  border: 2px solid rgba(255,23,68,.4);
+}
+.game-card-back.resource {
+  background: repeating-linear-gradient(45deg,#071410,#071410 10px,#091a14 10px,#091a14 20px);
+  border: 2px solid rgba(0,230,118,.4);
+}
+.game-card-face {
+  transform: rotateY(180deg);
+  background: var(--panel); border: 1px solid var(--rim);
+  display: flex; flex-direction: column;
+}
+.game-card-face.hazard { border-color: rgba(255,23,68,.5); }
+.game-card-face.resource { border-color: rgba(0,230,118,.4); }
+
+.card-top-bar { height: 4px; flex-shrink: 0; }
+.card-top-bar.hazard   { background: linear-gradient(90deg,#880020,var(--red)); }
+.card-top-bar.resource { background: linear-gradient(90deg,#005c2e,var(--green)); }
+.card-top-bar.luck-card{ background: linear-gradient(90deg,#6a0080,var(--purple)); }
+
+.card-inner { padding: 10px 10px 8px; flex: 1; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+
+.card-type-badge {
+  font-family: 'Orbitron', sans-serif; font-size: 9px;
+  font-weight: 700; letter-spacing: .15em; padding: 3px 8px;
+  border-radius: 2px; display: inline-block; align-self: flex-start;
+}
+.badge-hazard   { background: rgba(255,23,68,.18); color: var(--red); border: 1px solid rgba(255,23,68,.35); }
+.badge-resource { background: rgba(0,230,118,.12); color: var(--green); border: 1px solid rgba(0,230,118,.25); }
+.badge-luck     { background: rgba(213,0,249,.12); color: var(--purple); border: 1px solid rgba(213,0,249,.25); }
+
+.card-emoji-big { font-size: 34px; text-align: center; margin: 2px 0; line-height: 1; }
+.card-name-text {
+  font-family: 'Orbitron', sans-serif; font-size: 11px;
+  font-weight: 800; line-height: 1.3; color: var(--text);
+}
+.card-flavor-text {
+  font-size: 10px; font-style: italic; color: var(--muted);
+  line-height: 1.45; border-left: 2px solid var(--rim); padding-left: 6px;
+  flex: 1; overflow: hidden;
+}
+
+.card-reqs { display: flex; flex-direction: column; gap: 4px; margin-top: auto; }
+.card-req-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--deep); border-radius: 4px; padding: 4px 8px;
+  border: 1px solid var(--rim);
+}
+.req-name {
+  font-family: 'Orbitron', sans-serif; font-size: 9px;
+  font-weight: 700; letter-spacing: .08em;
+}
+.req-name.science    { color: var(--cyan); }
+.req-name.engineering{ color: var(--amber); }
+.req-name.resources  { color: var(--green); }
+.req-val {
+  font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 900;
+}
+
+.card-boost-badge {
+  margin-top: auto; text-align: center;
+  font-family: 'Orbitron', sans-serif; font-size: 16px;
+  font-weight: 900; padding: 6px; border-radius: 5px;
+}
+.card-boost-badge.science    { background: rgba(0,229,255,.12); color: var(--cyan); }
+.card-boost-badge.engineering{ background: rgba(255,171,0,.12);  color: var(--amber); }
+.card-boost-badge.resources  { background: rgba(0,230,118,.12); color: var(--green); }
+.card-boost-badge.luck       { background: rgba(213,0,249,.12);  color: var(--purple); }
+
+/* deal animation */
+@keyframes cardDeal {
+  from { opacity:0; transform:translateY(-60px) rotate(-8deg); }
+  to   { opacity:1; transform:translateY(0) rotate(0deg); }
+}
+.card-deal { animation: cardDeal .5s cubic-bezier(.34,1.56,.64,1) both; }
+
+/* NARRATOR */
+.narrator-game {
+  max-width: 860px; width: 100%;
+  margin: 0 auto;
+  background: linear-gradient(135deg,rgba(10,15,30,.95),rgba(13,21,40,.95));
+  border: 1px solid rgba(0,229,255,.18); border-radius: 8px;
+  padding: 8px 14px; position: relative;
+}
+.narrator-game::before {
+  content: 'LUNA-7';
+  font-family: 'Share Tech Mono',monospace; font-size: 10px;
+  letter-spacing: .18em; color: var(--cyan-dim);
+  position: absolute; top: -8px; left: 14px;
+  background: var(--deep); padding: 0 6px;
+}
+.narrator-game-text {
+  font-size: 13px; font-style: italic; line-height: 1.65; color: #9bb8d4;
+}
+
+/* ACTION ROW */
+.action-row {
+  max-width: 860px; width: 100%; margin: 0 auto;
+  display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+}
+
+/* PROGRESS DOTS */
+.progress-row {
+  display: flex; gap: 5px; justify-content: center; flex-wrap: wrap;
+  max-width: 860px; width: 100%; margin: 0 auto;
+}
+.prog-dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid var(--rim); background: var(--deep);
+  transition: all .3s;
+}
+.prog-dot.win  { background: var(--green); border-color: var(--green); box-shadow: 0 0 8px rgba(0,230,118,.5); }
+.prog-dot.lose { background: var(--red);   border-color: var(--red); }
+.prog-dot.cur  { border-color: var(--amber); animation: pulse 1s infinite; }
+@keyframes pulse{ 0%,100%{box-shadow:0 0 0 rgba(255,171,0,.4)} 50%{box-shadow:0 0 10px rgba(255,171,0,.7)} }
+
+/* ══════════════════════════════════
+   HAND TRAY (bottom)
+══════════════════════════════════ */
+.hand-tray {
+  position: sticky; bottom: 0; left: 0; right: 0;
+  z-index: 170; pointer-events: none;
+}
+
+.hand-tray-inner {
+  max-width: 860px; margin: 0 auto;
+  display: flex; justify-content: center;
+  align-items: flex-end;
+  padding: 0 8px 4px;
+  position: relative;
+  pointer-events: all;
+}
+
+.hand-card-slot {
+  width: 135px; margin: 0 -20px;
+  cursor: pointer; position: relative;
+  transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: all;
+}
+.hand-card-slot:hover { transform: translateY(-26px) !important; z-index: 10 !important; }
+.hand-card-slot.expanded { transform: translateY(-180px) !important; z-index: 200 !important; }
+/* Fan effect */
+.hand-card-slot:nth-child(1){ transform: rotate(-12deg) translateY(8px); }
+.hand-card-slot:nth-child(2){ transform: rotate(-8deg)  translateY(4px); }
+.hand-card-slot:nth-child(3){ transform: rotate(-4deg)  translateY(2px); }
+.hand-card-slot:nth-child(4){ transform: rotate(0deg)   translateY(0px); }
+.hand-card-slot:nth-child(5){ transform: rotate(4deg)   translateY(2px); }
+.hand-card-slot:nth-child(6){ transform: rotate(8deg)   translateY(4px); }
+.hand-card-slot:nth-child(7){ transform: rotate(12deg)  translateY(8px); }
+.hand-card-slot:nth-child(8){ transform: rotate(14deg)  translateY(10px); }
+
+/* mini card in hand */
+.hand-card-mini {
+  width: 135px; height: 185px; border-radius: 8px;
+  overflow: hidden; position: relative;
+  border: 1px solid var(--rim);
+  box-shadow: 0 4px 14px rgba(0,0,0,.6);
+}
+.hand-card-mini.hazard-card   { border-color: rgba(255,23,68,.35); }
+.hand-card-mini.resource-card { border-color: rgba(0,230,118,.3); }
+.hand-card-mini-inner {
+  width: 100%; height: 100%;
+  background: var(--panel);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 8px 8px; gap: 6px;
+}
+.hand-card-mini-bar { height: 3px; position: absolute; top: 0; left: 0; right: 0; }
+.hand-card-mini-bar.science    { background: var(--cyan); }
+.hand-card-mini-bar.engineering{ background: var(--amber); }
+.hand-card-mini-bar.resources  { background: var(--green); }
+.hand-card-mini-bar.luck       { background: var(--purple); }
+.hand-card-mini-bar.redraw-bar { background: linear-gradient(90deg,var(--cyan),var(--amber)); }
+.hand-card-mini-emoji { font-size: 42px; margin-top: 4px; }
+.hand-card-mini-name {
+  font-family: 'Orbitron', sans-serif; font-size: 11px;
+  font-weight: 700; color: var(--text); text-align: center;
+  line-height: 1.3; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.hand-card-mini-boost {
+  font-family: 'Share Tech Mono', monospace; font-size: 13px; font-weight: 700;
+  padding: 3px 8px; border-radius: 2px; margin-top: auto;
+}
+.hand-card-mini-boost.science    { background: rgba(0,229,255,.15); color: var(--cyan); }
+.hand-card-mini-boost.engineering{ background: rgba(255,171,0,.15);  color: var(--amber); }
+.hand-card-mini-boost.resources  { background: rgba(0,230,118,.15); color: var(--green); }
+.hand-card-mini-boost.luck       { background: rgba(213,0,249,.15);  color: var(--purple); }
+.hand-card-mini-boost.redraw     { background: rgba(0,229,255,.1);   color: var(--cyan); font-size: 9px; }
+.hand-card-mini-boost.perm       { background: rgba(255,171,0,.2);   color: var(--amber); font-size: 9px; }
+
+/* EXPANDED CARD OVERLAY */
+.expanded-card-overlay {
+  position: fixed; inset: 0; background: rgba(5,8,16,.5);
+  backdrop-filter: blur(3px); z-index: 250;
+  display: none; align-items: flex-end; justify-content: center;
+  padding: 20px;
+}
+.expanded-card-overlay.show { display: flex; }
+
+.expanded-card {
+  background: var(--panel); border-radius: 14px;
+  max-width: 320px; width: 100%;
+  overflow: hidden;
+  animation: popUp .35s cubic-bezier(.34,1.56,.64,1);
+  position: relative; z-index: 201;
+}
+@keyframes popUp {
+  from { opacity:0; transform:translateY(40px) scale(.9); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+
+.exp-card-top { height: 5px; }
+.exp-card-top.science    { background: linear-gradient(90deg,#007acc,var(--cyan)); }
+.exp-card-top.engineering{ background: linear-gradient(90deg,#8b5000,var(--amber)); }
+.exp-card-top.resources  { background: linear-gradient(90deg,#005c2e,var(--green)); }
+.exp-card-top.luck       { background: linear-gradient(90deg,#6a0080,var(--purple)); }
+.exp-card-top.redraw     { background: linear-gradient(90deg,var(--cyan),var(--amber)); }
+
+.exp-card-body { padding: 18px 18px 14px; }
+.exp-card-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 10px; margin-bottom: 12px;
+}
+.exp-card-emoji { font-size: 40px; }
+.exp-card-info { flex: 1; }
+.exp-card-name {
+  font-family: 'Orbitron', sans-serif; font-size: 14px;
+  font-weight: 800; color: var(--text); line-height: 1.25; margin-bottom: 4px;
+}
+.exp-card-type {
+  font-family: 'Share Tech Mono', monospace; font-size: 11px;
+  letter-spacing: .12em; color: var(--muted);
+}
+.exp-card-desc {
+  font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 12px;
+}
+.exp-boost-badge {
+  text-align: center; font-family: 'Orbitron', sans-serif;
+  font-size: 18px; font-weight: 900; padding: 8px; border-radius: 6px; margin-bottom: 12px;
+}
+.exp-boost-badge.science    { background: rgba(0,229,255,.1); color: var(--cyan); }
+.exp-boost-badge.engineering{ background: rgba(255,171,0,.1);  color: var(--amber); }
+.exp-boost-badge.resources  { background: rgba(0,230,118,.1); color: var(--green); }
+.exp-boost-badge.luck       { background: rgba(213,0,249,.1);  color: var(--purple); }
+.exp-boost-badge.redraw     { background: rgba(0,229,255,.07); color: var(--cyan); font-size: 14px; }
+
+.exp-card-actions { display: flex; gap: 8px; }
+
+/* LUCK SHOT MODAL */
+.luck-shot-modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(5,8,16,.88);
+  backdrop-filter: blur(8px);
+  z-index: 600;
+  display: none; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.luck-shot-modal-backdrop.show { display: flex; animation: fadeIn .25s ease; }
+
+.luck-shot-modal {
+  background: var(--panel);
+  border: 2px solid rgba(213,0,249,.4);
+  border-radius: 14px;
+  max-width: 480px; width: 100%;
+  padding: 28px 24px 22px;
+  box-shadow: 0 0 60px rgba(213,0,249,.2), 0 20px 60px rgba(0,0,0,.7);
+  animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+.luck-shot-title {
+  font-family: 'Orbitron', sans-serif; font-size: 14px;
+  font-weight: 900; letter-spacing: .15em; color: var(--purple);
+  text-shadow: var(--glow-purple); text-align: center; margin-bottom: 4px;
+}
+.luck-shot-sub {
+  font-family: 'Share Tech Mono', monospace; font-size: 12px;
+  color: var(--muted); text-align: center; margin-bottom: 12px;
+}
+.luck-bar-wrap {
+  width: 100%; height: 52px; border-radius: 6px;
+  overflow: hidden; border: 2px solid var(--rim);
+  margin-bottom: 10px; cursor: pointer; background: #0a0f1e;
+  position: relative;
+}
+.luck-bar-danger {
+  position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+  background: repeating-linear-gradient(45deg,rgba(255,23,68,.2),rgba(255,23,68,.2) 4px,rgba(180,0,40,.1) 4px,rgba(180,0,40,.1) 8px);
+}
+.luck-bar-win {
+  position: absolute; top: 0; bottom: 0;
+  background: linear-gradient(90deg,rgba(0,230,118,.2),rgba(0,230,118,.5),rgba(0,230,118,.2));
+  border-left: 2px solid rgba(0,230,118,.7); border-right: 2px solid rgba(0,230,118,.7);
+  box-shadow: 0 0 12px rgba(0,230,118,.4) inset; display: flex; align-items: center; justify-content: center;
+}
+.luck-bar-win-label {
+  font-family: 'Orbitron', sans-serif; font-size: 11px;
+  font-weight: 900; color: var(--green); letter-spacing: .1em;
+}
+.luck-bar-needle {
+  position: absolute; top: 0; bottom: 0; width: 5px;
+  background: white; border-radius: 2px;
+  box-shadow: 0 0 12px rgba(255,255,255,.9); pointer-events: none;
+}
+.luck-shot-info {
+  font-family: 'Share Tech Mono', monospace; font-size: 13px;
+  color: var(--muted); text-align: center; margin-bottom: 8px;
+}
+.luck-shot-actions { display: flex; gap: 8px; justify-content: center; }
+
+/* RESULT MODAL */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(5,8,16,.88);
+  backdrop-filter: blur(8px); z-index: 500;
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-backdrop.show { display: flex; animation: fadeIn .25s ease; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+.result-modal {
+  background: var(--panel); border-radius: 14px;
+  max-width: 440px; width: 100%; padding: 32px 28px 24px;
+  text-align: center; position: relative; overflow: hidden;
+  animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn { from{opacity:0;transform:scale(.75) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
+
+.result-modal::before { content:''; position:absolute; top:0;left:0;right:0;height:4px; }
+.result-modal.win::before  { background: linear-gradient(90deg,#005c2e,var(--green)); }
+.result-modal.lose::before { background: linear-gradient(90deg,#880020,var(--red)); }
+.result-modal.win  { border: 1px solid rgba(0,230,118,.4); box-shadow: 0 0 60px rgba(0,230,118,.12), 0 20px 60px rgba(0,0,0,.6); }
+.result-modal.lose { border: 1px solid rgba(255,23,68,.4);  box-shadow: 0 0 60px rgba(255,23,68,.12),  0 20px 60px rgba(0,0,0,.6); }
+
+.result-icon { font-size: 60px; margin-bottom: 10px; display: block; }
+.result-title {
+  font-family: 'Orbitron', sans-serif; font-size: 22px;
+  font-weight: 900; letter-spacing: .1em; margin-bottom: 8px;
+}
+.result-title.win  { color: var(--green); text-shadow: var(--glow-green); }
+.result-title.lose { color: var(--red);   text-shadow: var(--glow-red); }
+.result-flavor {
+  font-size: 14px; color: var(--muted); line-height: 1.65;
+  font-style: italic; border-left: 2px solid var(--rim);
+  padding-left: 12px; text-align: left; margin-bottom: 18px;
+}
+.result-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* NAT 1 MODAL */
+.nat1-modal {
+  background: var(--panel); border-radius: 14px;
+  max-width: 440px; width: 100%; padding: 32px 28px 24px;
+  text-align: center; position: relative; overflow: hidden;
+  border: 1px solid rgba(255,23,68,.5);
+  box-shadow: 0 0 60px rgba(255,23,68,.2), 0 20px 60px rgba(0,0,0,.6);
+  animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+.nat1-modal::before { content:''; position:absolute; top:0;left:0;right:0;height:4px; background: linear-gradient(90deg,#880020,var(--red),#ff6600); }
+.nat1-title {
+  font-family: 'Orbitron', sans-serif; font-size: 24px;
+  font-weight: 900; color: var(--red); text-shadow: var(--glow-red);
+  letter-spacing: .1em; margin-bottom: 8px;
+}
+.nat1-sub {
+  font-family: 'Share Tech Mono', monospace; font-size: 13px;
+  color: var(--muted); letter-spacing: .1em; margin-bottom: 14px;
+}
+.nat1-text {
+  font-size: 15px; color: var(--text); line-height: 1.7;
+  font-style: italic; margin-bottom: 18px;
+}
+
+/* GAME OVER */
+#screen-gameover {
+  min-height: 100vh; position: relative; z-index: 1;
+  padding: 32px 16px; align-items: center; justify-content: center;
+}
+.go-wrap {
+  max-width: 540px; width: 100%;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+  text-align: center;
+}
+.go-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(28px,6vw,52px); font-weight: 900;
+  letter-spacing: .08em; line-height: 1.1;
+}
+.go-title.victory { color: var(--cyan); text-shadow: var(--glow-cyan); }
+.go-title.defeat  { color: var(--red);  text-shadow: var(--glow-red); }
+
+.rank-badge {
+  background: var(--surface); border: 2px solid var(--amber);
+  border-radius: 10px; padding: 14px 20px;
+  box-shadow: var(--glow-amber);
+}
+.rank-label {
+  font-family: 'Share Tech Mono', monospace; font-size: 12px;
+  letter-spacing: .2em; color: var(--muted); margin-bottom: 4px;
+}
+.rank-title {
+  font-family: 'Orbitron', sans-serif; font-size: 18px;
+  font-weight: 900; color: var(--amber); letter-spacing: .06em;
+}
+.rank-sub { font-size: 13px; color: var(--muted); font-style: italic; margin-top: 4px; }
+
+.go-stats {
+  display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; width: 100%;
+}
+.go-stat {
+  background: var(--surface); border: 1px solid var(--rim);
+  border-radius: 7px; padding: 10px;
+}
+.go-stat-label {
+  font-family: 'Share Tech Mono',monospace; font-size: 10px;
+  letter-spacing: .1em; color: var(--muted); margin-bottom: 3px;
+}
+.go-stat-val {
+  font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 800;
+}
+
+.score-big {
+  font-family: 'Orbitron', sans-serif; font-size: 48px;
+  font-weight: 900; color: var(--amber); text-shadow: var(--glow-amber);
+}
+.score-label {
+  font-family: 'Share Tech Mono', monospace; font-size: 13px;
+  letter-spacing: .2em; color: var(--muted); margin-top: -4px;
+}
+
+/* CHALLENGE DETAIL MODAL (shows when hazard card flipped) */
+.challenge-modal-backdrop {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 260px;
+  background: rgba(5,8,16,.65);
+  backdrop-filter: blur(4px); z-index: 160;
+  display: none; align-items: center; justify-content: center;
+  padding: 16px;
+  pointer-events: none;
+}
+.challenge-modal-backdrop.show { display: flex; animation: fadeIn .2s ease; }
+.challenge-modal-backdrop.show > * { pointer-events: all; }
+
+.challenge-modal {
+  background: var(--panel); border: 1px solid rgba(255,23,68,.5);
+  border-radius: 14px; max-width: 320px; width: 100%; overflow: hidden;
+  animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+  max-height: calc(100vh - 200px); overflow-y: auto;
+}
+
+/* Live cards played this turn strip inside modal */
+.ch-played-strip {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  padding: 8px 10px; background: var(--deep);
+  border-radius: 6px; margin-bottom: 10px;
+  border: 1px solid var(--rim); min-height: 36px;
+  align-items: center;
+}
+.ch-played-chip {
+  display: flex; align-items: center; gap: 4px;
+  background: rgba(0,229,255,.08); border: 1px solid rgba(0,229,255,.2);
+  border-radius: 4px; padding: 4px 8px;
+  font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--cyan);
+  animation: chipIn .25s cubic-bezier(.34,1.56,.64,1);
+}
+.ch-played-chip.perm-chip {
+  background: rgba(255,171,0,.1); border-color: rgba(255,171,0,.3); color: var(--amber);
+}
+.ch-hand-hint {
+  font-family: 'Share Tech Mono', monospace; font-size: 11px;
+  color: var(--muted); text-align: center; letter-spacing: .08em;
+  padding: 6px; border: 1px dashed rgba(0,229,255,.15); border-radius: 5px;
+  margin-bottom: 8px;
+}
+.ch-skill-strip {
+  display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;
+}
+.ch-skill-pip {
+  display: flex; align-items: center; gap: 4px;
+  background: var(--deep); border: 1px solid var(--rim);
+  border-radius: 5px; padding: 4px 8px;
+  font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 800;
+  flex: 1; justify-content: center;
+}
+.ch-skill-pip span { font-size: 15px; font-weight: 900; }
+.ch-skill-pip.science    { border-color: rgba(0,229,255,.3); color: var(--cyan); }
+.ch-skill-pip.engineering{ border-color: rgba(255,171,0,.3); color: var(--amber); }
+.ch-skill-pip.resources  { border-color: rgba(0,230,118,.3); color: var(--green); }
+.ch-skill-pip.luck       { border-color: rgba(213,0,249,.3); color: var(--purple); }
+
+.ch-modal-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  max-width: 320px; width: 100%;
+  pointer-events: all;
+}
+
+.ch-stat-bar {
+  display: flex; gap: 6px; justify-content: center;
+  width: 100%; margin-bottom: 6px;
+  background: var(--panel);
+  border: 1px solid var(--rim);
+  border-radius: 8px; padding: 8px 12px;
+  box-shadow: 0 -4px 16px rgba(0,0,0,.4);
+}
+
+.ch-stat-item {
+  display: flex; align-items: center; gap: 5px;
+  font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 900;
+  padding: 4px 10px; border-radius: 5px; flex: 1; justify-content: center;
+}
+.ch-stat-item span { font-size: 18px; }
+.ch-stat-item.science    { color: var(--cyan);   background: rgba(0,229,255,.07);  border: 1px solid rgba(0,229,255,.2); }
+.ch-stat-item.engineering{ color: var(--amber);  background: rgba(255,171,0,.07);  border: 1px solid rgba(255,171,0,.2); }
+.ch-stat-item.resources  { color: var(--green);  background: rgba(0,230,118,.07);  border: 1px solid rgba(0,230,118,.2); }
+.ch-stat-item.luck       { color: var(--purple); background: rgba(213,0,249,.07);  border: 1px solid rgba(213,0,249,.2); }
+
+.ch-top { height: 5px; background: linear-gradient(90deg,#880020,var(--red)); }
+.ch-body { padding: 18px; }
+.ch-header {
+  display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px;
+}
+.ch-emoji { font-size: 44px; }
+.ch-info { flex: 1; }
+.ch-name {
+  font-family: 'Orbitron', sans-serif; font-size: 15px;
+  font-weight: 900; color: var(--red); margin-bottom: 3px;
+}
+.ch-round {
+  font-family: 'Share Tech Mono', monospace; font-size: 11px;
+  color: var(--muted); letter-spacing: .1em;
+}
+.ch-flavor {
+  font-size: 13px; font-style: italic; color: var(--muted);
+  line-height: 1.55; border-left: 2px solid var(--rim);
+  padding-left: 10px; margin-bottom: 12px;
+}
+.ch-desc { font-size: 14px; color: var(--text); line-height: 1.6; margin-bottom: 14px; }
+.ch-reqs { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.ch-req-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--deep); border-radius: 6px; padding: 8px 12px;
+  border: 1px solid var(--rim);
+}
+.ch-req-left { display: flex; flex-direction: column; gap: 1px; }
+.ch-req-skill {
+  font-family: 'Orbitron', sans-serif; font-size: 12px;
+  font-weight: 700; letter-spacing: .1em;
+}
+.ch-req-skill.science    { color: var(--cyan); }
+.ch-req-skill.engineering{ color: var(--amber); }
+.ch-req-skill.resources  { color: var(--green); }
+.ch-req-have {
+  font-family: 'Share Tech Mono',monospace; font-size: 11px; color: var(--muted);
+}
+.ch-req-nums { display: flex; align-items: baseline; gap: 6px; }
+.ch-req-need {
+  font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 900;
+}
+.ch-req-need.ok   { color: var(--green); }
+.ch-req-need.low  { color: var(--red); }
+.ch-actions { display: flex; flex-direction: column; gap: 8px; }
+
+/* incoming resource card anim */
+@keyframes flyFromDeck {
+  from { opacity:0; transform: translate(-80px,-40px) rotate(-15deg) scale(.6); }
+  to   { opacity:1; transform: translate(0,0) rotate(0deg) scale(1); }
+}
+.fly-in { animation: flyFromDeck .5s cubic-bezier(.34,1.56,.64,1) both; }
+
+/* PERM CARD GOLD STYLING */
+.hand-card-mini.perm-card {
+  border-color: rgba(255,171,0,.7) !important;
+  box-shadow: 0 0 10px rgba(255,171,0,.3), 0 4px 12px rgba(0,0,0,.5);
+}
+.hand-card-mini-bar.perm-bar {
+  background: linear-gradient(90deg, #7a4800, var(--amber), #fff8e1);
+}
+.hand-card-mini-boost.perm {
+  background: rgba(255,171,0,.2); color: var(--amber);
+  font-size: 8px; letter-spacing:.02em;
+}
+.exp-card-top.perm { background: linear-gradient(90deg,#7a4800,var(--amber),#fff8e1); }
+.exp-boost-badge.perm {
+  background: rgba(255,171,0,.12); color: var(--amber);
+  border: 1px solid rgba(255,171,0,.3); font-size:13px;
+}
+.perm-pill {
+  display:inline-block; background: rgba(255,171,0,.15);
+  border: 1px solid rgba(255,171,0,.4); border-radius:3px;
+  font-family:'Share Tech Mono',monospace; font-size:10px;
+  color:var(--amber); padding:2px 7px; letter-spacing:.1em;
+  margin-bottom:6px;
+}
+
+/* HELP MODAL */
+.help-modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(5,8,16,.88);
+  backdrop-filter: blur(10px);
+  z-index: 700;
+  display: none; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.help-modal-backdrop.show { display: flex; animation: fadeIn .25s ease; }
+.help-modal {
+  background: var(--panel); border: 1px solid rgba(0,229,255,.25);
+  border-radius: 14px; max-width: 680px; width: 100%;
+  max-height: 85vh; display: flex; flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(0,229,255,.1), 0 20px 60px rgba(0,0,0,.7);
+  animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+.help-modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 18px 12px; border-bottom: 1px solid var(--rim);
+  background: var(--deep); flex-shrink: 0;
+}
+.help-modal-title {
+  font-family: 'Orbitron', sans-serif; font-size: 14px;
+  font-weight: 800; letter-spacing: .12em; color: var(--cyan);
+}
+.help-close-btn {
+  background: transparent; border: 1px solid var(--rim);
+  color: var(--muted); font-size: 14px; cursor: pointer;
+  border-radius: 4px; padding: 4px 10px; transition: all .15s;
+  font-family: 'Share Tech Mono', monospace;
+}
+.help-close-btn:hover { border-color: var(--red); color: var(--red); }
+.help-tabs {
+  display: flex; flex-shrink: 0;
+  border-bottom: 1px solid var(--rim); background: var(--deep);
+}
+.help-tab {
+  flex: 1; padding: 10px 8px; background: transparent; border: none;
+  font-family: 'Orbitron', sans-serif; font-size: 10px;
+  font-weight: 700; letter-spacing: .1em; color: var(--muted);
+  cursor: pointer; border-bottom: 2px solid transparent; transition: all .2s;
+}
+.help-tab:hover { color: var(--text); }
+.help-tab.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+.help-body { overflow-y: auto; flex: 1; padding: 16px; }
+.help-panel { display: none; }
+.help-panel.active { display: block; }
+.help-step { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+.help-step-num {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--cyan); color: var(--void);
+  font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px;
+}
+.help-step-title {
+  font-family: 'Orbitron', sans-serif; font-size: 12px;
+  font-weight: 800; color: var(--text); letter-spacing: .08em; margin-bottom: 4px;
+}
+.help-step-text { font-size: 13px; color: var(--muted); line-height: 1.65; }
+.help-section-title {
+  font-family: 'Orbitron', sans-serif; font-size: 11px;
+  font-weight: 700; letter-spacing: .15em; color: var(--cyan);
+  margin-bottom: 8px; text-transform: uppercase;
+}
+.help-card-anatomy { display: flex; flex-direction: column; gap: 6px; }
+.help-anatomy-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--surface); border-radius: 5px; padding: 7px 10px;
+  border: 1px solid var(--rim);
+}
+.help-anatomy-label {
+  font-family: 'Orbitron', sans-serif; font-size: 9px;
+  font-weight: 700; letter-spacing: .08em; color: var(--text);
+  min-width: 90px; flex-shrink: 0; padding-top: 1px;
+}
+.help-anatomy-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.help-skill-row {
+  display: flex; gap: 12px; align-items: flex-start;
+  margin-bottom: 12px; background: var(--surface);
+  border: 1px solid var(--rim); border-radius: 8px; padding: 12px;
+}
+.help-skill-icon { font-size: 28px; flex-shrink: 0; }
+.help-skill-name {
+  font-family: 'Orbitron', sans-serif; font-size: 12px;
+  font-weight: 800; letter-spacing: .1em; margin-bottom: 4px;
+}
+.help-skill-name.science    { color: var(--cyan); }
+.help-skill-name.engineering{ color: var(--amber); }
+.help-skill-name.resources  { color: var(--green); }
+.help-skill-name.luck       { color: var(--purple); }
+.help-skill-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* HELP CARD ANATOMY — mock cards with hotspots */
+.help-cards-row {
+  display: flex; flex-direction: column; gap: 24px; align-items: center;
+}
+.help-card-wrap { display: flex; flex-direction: column; align-items: center; }
+
+.help-mock-card {
+  width: var(--card-w); height: var(--card-h);
+  border-radius: 12px; overflow: visible;
+  position: relative; flex-shrink: 0;
+  box-shadow: 0 6px 24px rgba(0,0,0,.6);
+}
+.hazard-mock { border: 1px solid rgba(255,23,68,.5); background: var(--panel); }
+.resource-mock { border: 1px solid rgba(0,230,118,.4); background: var(--panel); }
+
+.hmc-bar { height: 4px; border-radius: 10px 10px 0 0; }
+.hazard-bar  { background: linear-gradient(90deg,#880020,var(--red)); }
+.resource-bar{ background: linear-gradient(90deg,#005c2e,var(--green)); }
+
+.hmc-inner { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.hmc-badge {
+  font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700;
+  letter-spacing: .12em; padding: 4px 12px; border-radius: 3px;
+  display: inline-block; align-self: flex-start;
+}
+.hazard-badge  { background: rgba(255,23,68,.15); color: var(--red); border: 1px solid rgba(255,23,68,.3); }
+.resource-badge{ background: rgba(0,230,118,.1); color: var(--green); border: 1px solid rgba(0,230,118,.25); }
+
+.hmc-emoji { font-size: 52px; text-align: center; line-height: 1; margin: 6px 0; }
+.hmc-name {
+  font-family: 'Orbitron', sans-serif; font-size: 16px;
+  font-weight: 800; color: var(--text); line-height: 1.3;
+}
+.hmc-flavor {
+  font-size: 13px; font-style: italic; color: var(--muted);
+  line-height: 1.55; border-left: 2px solid var(--rim); padding-left: 10px;
+}
+.hmc-req-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--deep); border-radius: 6px; padding: 10px 14px;
+  border: 1px solid var(--rim); margin-top: 4px;
+}
+.hmc-req-skill {
+  font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .08em;
+}
+.hmc-req-skill.science { color: var(--cyan); }
+.hmc-req-have { font-family: 'Share Tech Mono',monospace; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.hmc-req-num {
+  font-family: 'Orbitron', sans-serif; font-size: 36px; font-weight: 900;
+}
+.hmc-req-num.low  { color: var(--red); }
+.hmc-req-num.ok   { color: var(--green); }
+
+.hmc-boost-row, .hmc-perm-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--deep); border-radius: 6px; padding: 10px 14px;
+  border: 1px solid var(--rim); margin-top: 4px;
+}
+.hmc-boost-label { font-family: 'Share Tech Mono',monospace; font-size: 12px; color: var(--muted); }
+.hmc-boost-val {
+  font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 900;
+}
+.hmc-boost-val.engineering { color: var(--amber); }
+
+/* HOTSPOTS */
+.hspot {
+  position: absolute; z-index: 10;
+}
+.hspot-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--cyan); color: var(--void);
+  font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; box-shadow: 0 0 0 2px var(--void), 0 0 10px rgba(0,229,255,.7);
+  transition: transform .2s; user-select: none;
+}
+.hspot-dot.green-dot { background: var(--green); box-shadow: 0 0 0 2px var(--void), 0 0 10px rgba(0,230,118,.7); }
+.hspot-dot.amber-dot { background: var(--amber); box-shadow: 0 0 0 2px var(--void), 0 0 10px rgba(255,171,0,.7); }
+.hspot:hover .hspot-dot,
+.hspot.active .hspot-dot { transform: scale(1.3); }
+
+.hspot-tip {
+  position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
+  background: var(--deep); border: 1px solid rgba(0,229,255,.35);
+  border-radius: 8px; padding: 10px 12px; width: 220px;
+  font-size: 12px; color: var(--text); line-height: 1.6;
+  pointer-events: none; opacity: 0;
+  transition: opacity .2s; z-index: 20;
+  box-shadow: 0 4px 20px rgba(0,0,0,.7);
+}
+.hspot-tip.right { left: 34px; transform: none; }
+.hspot-tip.left  { left: auto; right: 34px; transform: none; }
+.hspot-tip strong { color: var(--cyan); display: block; margin-bottom: 4px; font-family: 'Orbitron',sans-serif; font-size: 10px; letter-spacing:.08em; }
+
+/* Show on hover (desktop) */
+.hspot:hover .hspot-tip { opacity: 1; }
+/* Show on active (mobile tap) */
+.hspot.active .hspot-tip { opacity: 1; }
+
+/* VERTICAL STAT SIDEBAR */
+.stat-sidebar {
+  position: fixed; left: 0; top: 50%; transform: translateY(-50%);
+  z-index: 165;
+  display: none; flex-direction: column; gap: 4px;
+  background: var(--panel); border: 1px solid var(--rim);
+  border-left: none; border-radius: 0 10px 10px 0;
+  padding: 10px 8px; box-shadow: 4px 0 20px rgba(0,0,0,.4);
+}
+.stat-sidebar.show { display: flex; }
+
+.stat-pip {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 2px; padding: 8px 6px; border-radius: 6px;
+  border: 1px solid transparent; transition: all .2s;
+  cursor: default; min-width: 40px;
+}
+.stat-pip.science    { border-color: rgba(0,229,255,.2); }
+.stat-pip.engineering{ border-color: rgba(255,171,0,.2); }
+.stat-pip.resources  { border-color: rgba(0,230,118,.2); }
+.stat-pip.luck       { border-color: rgba(213,0,249,.2); }
+
+.stat-pip-icon { font-size: 18px; line-height: 1; }
+.stat-pip-val {
+  font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: 900; line-height: 1;
+}
+.stat-pip.science     .stat-pip-val { color: var(--cyan); }
+.stat-pip.engineering .stat-pip-val { color: var(--amber); }
+.stat-pip.resources   .stat-pip-val { color: var(--green); }
+.stat-pip.luck        .stat-pip-val { color: var(--purple); }
+
+.stat-pip-divider {
+  width: 28px; height: 1px; background: var(--rim); margin: 2px 0;
+}
+
+/* DISCARD PROMPT */
+.discard-modal {
+  background: var(--panel); border-radius: 14px;
+  max-width: 480px; width: 100%; overflow: hidden;
+  animation: popIn .4s cubic-bezier(.34,1.56,.64,1); position: relative;
+  border: 1px solid rgba(255,171,0,.4);
+  box-shadow: 0 0 60px rgba(255,171,0,.12), 0 20px 60px rgba(0,0,0,.6);
+}
+.discard-modal::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:4px;
+  background: linear-gradient(90deg,#7a4800,var(--amber));
+}
+.discard-card-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 8px;
+  margin: 12px 0;
+}
+.discard-card-option {
+  background: var(--surface); border: 2px solid var(--rim);
+  border-radius: 8px; padding: 10px 8px; cursor: pointer;
+  transition: all .2s; text-align: center;
+}
+.discard-card-option:hover {
+  border-color: var(--red); background: rgba(255,23,68,.08);
+  transform: translateY(-2px);
+}
+.discard-card-option.selected {
+  border-color: var(--red); background: rgba(255,23,68,.12);
+  box-shadow: 0 0 12px rgba(255,23,68,.25);
+}
+
+.tier-transition-backdrop {
+  position: fixed; inset: 0; background: rgba(5,8,16,.92);
+  backdrop-filter: blur(10px); z-index: 600;
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.tier-transition-backdrop.show { display: flex; animation: fadeIn .3s ease; }
+
+.tier-transition-modal {
+  background: var(--panel); border-radius: 14px;
+  max-width: 440px; width: 100%; padding: 36px 32px 28px;
+  text-align: center; position: relative; overflow: hidden;
+  border: 1px solid rgba(255,171,0,.35);
+  box-shadow: 0 0 80px rgba(255,171,0,.12), 0 20px 60px rgba(0,0,0,.7);
+  animation: popIn .45s cubic-bezier(.34,1.56,.64,1);
+}
+.tier-transition-modal::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--red), var(--amber), var(--red));
+}
+.tier-transition-icon { font-size: 64px; display: block; margin-bottom: 14px; }
+.tier-transition-label {
+  font-family: 'Share Tech Mono', monospace; font-size: 11px;
+  letter-spacing: .25em; color: var(--amber); margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.tier-transition-quote {
+  font-family: 'Exo 2', sans-serif; font-size: 16px;
+  font-style: italic; line-height: 1.75; color: #9bb8d4;
+  margin-bottom: 22px;
+  border-left: 2px solid rgba(255,171,0,.3); padding-left: 14px; text-align: left;
+}
+.tier-transition-quote em { color: var(--amber); font-style: normal; font-weight: 700; }
+
+@media(max-width:480px){
+  :root{ --card-w:160px; --card-h:230px; }
+  .hand-card-slot{ width:70px; margin:0 -10px; }
+  .hand-card-mini{ width:70px; height:100px; }
+}
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to game content</a>
+
+<div id="app" role="application" aria-label="Lunar Hustle Card Game">
+
+<!-- ══ INTRO ══ -->
+<div id="screen-intro" class="screen active fade-up" role="main">
+  <div class="intro-wrap">
+    <div class="game-title">LUNAR HUSTLE</div>
+    <div class="game-subtitle">⬡ MOON COLONIZATION SURVIVAL CARD GAME · MISSION YEAR 2041 ⬡</div>
+    <div class="moon-float">🌕</div>
+    <div class="narrator-box">
+      <div class="narrator-text">Welcome, Colonist. I'm LUNA-7, your Mission Control AI. You and your plucky team of over-caffeinated scientists have just landed on the Moon. Everything is fine. Totally fine. That creaking sound? Normal. The weird glow on the horizon? Also normal. Your mission: survive long enough to actually colonize this place. Good luck. You'll need it.</div>
+    </div>
+    <div class="rule-grid">
+      <div class="rule-card">
+        <div class="rule-icon">🎯</div>
+        <div class="rule-title">Allocate Skills</div>
+        <div class="rule-text">Distribute 6 points across Science, Engineering, Resources, and Luck.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">☠️</div>
+        <div class="rule-title">Draw Challenges</div>
+        <div class="rule-text">Flip a hazard card each round. Match the skill requirement to survive.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">🃏</div>
+        <div class="rule-title">Play Resources</div>
+        <div class="rule-text">Use cards from your hand to boost stats. Or gamble with Luck. Not both.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">📦</div>
+        <div class="rule-title">Limited Supply</div>
+        <div class="rule-text">Resources are finite. Play wisely. The Moon does not do refunds.</div>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="openHelp()" style="font-size:13px;padding:10px 20px">❓ HOW TO PLAY</button>
+    <button class="btn btn-primary" onclick="showScreen('screen-allocate')" style="width:100%;max-width:320px;font-size:15px;padding:16px">🚀 BEGIN MISSION</button>
+  </div>
+</div>
+
+<!-- ══ ALLOCATE ══ -->
+<div id="screen-allocate" class="screen" role="main">
+  <div class="alloc-wrap" style="margin:0 auto;padding:24px 0 40px">
+    <div class="screen-title fade-up">SKILL LOADOUT</div>
+    <div class="narrator-box fade-up">
+      <div class="narrator-text">You have 5 bonus points to distribute on top of your baseline stats — everyone starts at 1. Pour them into your strengths, hedge your weaknesses, or go full gambling gremlin on Luck. LUNA-7 has opinions but will keep them to itself. Mostly.</div>
+    </div>
+    <div class="panel fade-up">
+      <div class="panel-label">Distribute Bonus Points</div>
+      <div class="points-center">
+        <div class="points-big" id="points-left">5</div>
+        <div class="points-label">POINTS REMAINING</div>
+      </div>
+      <!-- Science -->
+      <div class="skill-alloc-row">
+        <div class="skill-name science">🔬 SCIENCE</div>
+        <div class="alloc-controls">
+          <button class="alloc-btn" onclick="adj('science',-1)" aria-label="Decrease Science">−</button>
+          <div class="alloc-val science" id="av-science">1</div>
+          <button class="alloc-btn" onclick="adj('science',1)"  aria-label="Increase Science">+</button>
+        </div>
+      </div>
+      <div class="skill-tip">Radiation, biology, atmosphere research</div>
+      <!-- Engineering -->
+      <div class="skill-alloc-row">
+        <div class="skill-name engineering">⚙️ ENGINEERING</div>
+        <div class="alloc-controls">
+          <button class="alloc-btn" onclick="adj('engineering',-1)" aria-label="Decrease Engineering">−</button>
+          <div class="alloc-val engineering" id="av-engineering">1</div>
+          <button class="alloc-btn" onclick="adj('engineering',1)"  aria-label="Increase Engineering">+</button>
+        </div>
+      </div>
+      <div class="skill-tip">Structures, repairs, EVA suits</div>
+      <!-- Resources -->
+      <div class="skill-alloc-row">
+        <div class="skill-name resources">📦 RESOURCES</div>
+        <div class="alloc-controls">
+          <button class="alloc-btn" onclick="adj('resources',-1)" aria-label="Decrease Resources">−</button>
+          <div class="alloc-val resources" id="av-resources">1</div>
+          <button class="alloc-btn" onclick="adj('resources',1)"  aria-label="Increase Resources">+</button>
+        </div>
+      </div>
+      <div class="skill-tip">Supply chain, food, life support</div>
+      <!-- Luck -->
+      <div class="skill-alloc-row">
+        <div class="skill-name luck">🎲 LUCK</div>
+        <div class="alloc-controls">
+          <button class="alloc-btn" onclick="adj('luck',-1)" aria-label="Decrease Luck">−</button>
+          <div class="alloc-val luck" id="av-luck">1</div>
+          <button class="alloc-btn" onclick="adj('luck',1)"  aria-label="Increase Luck">+</button>
+        </div>
+      </div>
+      <div class="skill-tip">Timing window size on Luck Shot · depletes on failure</div>
+      <div class="divider"></div>
+      <div class="flex-center">
+        <button class="btn btn-ghost" onclick="openHelp()" style="font-size:12px;padding:10px 16px">❓ HELP</button>
+        <button class="btn btn-primary" id="launch-btn" onclick="goToRedraw()" disabled style="flex:1">🚀 LOCK IN & CONTINUE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ REDRAW ══ -->
+<div id="screen-redraw" class="screen" role="main">
+  <div class="redraw-wrap" style="margin:0 auto;">
+    <div class="screen-title fade-up">YOUR STARTING HAND</div>
+    <div class="narrator-box fade-up">
+      <div class="narrator-text" id="redraw-narrator">These 6 cards were pulled from the supply manifest. Study them. You may discard up to 3 and redraw fresh ones — once. After that, what you see is what you've got for the entire mission.</div>
+    </div>
+    <div class="panel fade-up">
+      <div class="panel-label">Click cards to mark for redraw · <span id="redraw-marked-count" style="color:var(--red)">0</span> / 3 marked</div>
+      <div class="hand-preview-grid" id="hand-preview-grid"></div>
+      <div class="divider"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+        <button class="btn btn-ghost" onclick="openHelp()" style="font-size:12px;padding:10px 16px">❓ HELP</button>
+        <button class="btn btn-danger" id="redraw-btn" onclick="doRedraw()" disabled style="min-width:160px">🔄 REDRAW MARKED</button>
+        <button class="btn btn-primary" onclick="confirmHand()" style="min-width:160px">✅ CONFIRM HAND</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GAME ══ -->
+<div id="screen-game" class="screen" id="main-content">
+  <!-- HUD -->
+  <div class="hud-bar" style="padding-top:10px">
+    <div class="hud-chip">
+      <div class="hud-chip-label">❤️ LIVES</div>
+      <div class="hud-chip-val" id="hud-lives" style="color:var(--red)">3</div>
+    </div>
+    <div class="hud-chip">
+      <div class="hud-chip-label">🏆 SCORE</div>
+      <div class="hud-chip-val" id="hud-score" style="color:var(--amber)">0</div>
+    </div>
+    <div class="hud-chip">
+      <div class="hud-chip-label">📋 ROUND</div>
+      <div class="hud-chip-val" id="hud-round" style="color:var(--cyan)">0/10</div>
+    </div>
+    <div class="hud-chip">
+      <div class="hud-chip-label">🃏 HAND</div>
+      <div class="hud-chip-val" id="hud-hand" style="color:var(--green)">6</div>
+    </div>
+    <div class="hud-chip" onclick="openHelp()" style="cursor:pointer;border-color:rgba(0,229,255,.3)">
+      <div class="hud-chip-label">❓ HELP</div>
+      <div class="hud-chip-val" style="color:var(--cyan);font-size:20px">?</div>
+    </div>
+  </div>
+
+  <!-- Skills -->
+  <div class="skills-mini">
+    <div class="skill-mini-row">
+      <div class="skill-mini-label science">🔬 SCI <span id="val-science">0</span></div>
+      <div class="skill-bar-track"><div class="skill-bar-fill science" id="bar-science" style="width:0%"></div></div>
+    </div>
+    <div class="skill-mini-row">
+      <div class="skill-mini-label engineering">⚙️ ENG <span id="val-engineering">0</span></div>
+      <div class="skill-bar-track"><div class="skill-bar-fill engineering" id="bar-engineering" style="width:0%"></div></div>
+    </div>
+    <div class="skill-mini-row">
+      <div class="skill-mini-label resources">📦 RES <span id="val-resources">0</span></div>
+      <div class="skill-bar-track"><div class="skill-bar-fill resources" id="bar-resources" style="width:0%"></div></div>
+    </div>
+    <div class="skill-mini-row">
+      <div class="skill-mini-label luck">🎲 LCK <span id="val-luck">0</span></div>
+      <div class="skill-bar-track"><div class="skill-bar-fill luck" id="bar-luck" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- Progress dots -->
+  <div class="progress-row" id="progress-row" role="list" aria-label="Round history"></div>
+
+  <!-- Card Table -->
+  <div class="card-table">
+    <div class="deck-row" id="deck-row">
+      <!-- Hazard deck -->
+      <div class="deck-pile-wrap">
+        <div class="deck-pile-label" style="color:var(--red)">☠️ HAZARDS</div>
+        <div class="deck-pile" id="hazard-deck-pile" onclick="drawHazardCard()" style="cursor:pointer">
+          <div class="deck-shadow" style="top:6px;left:4px;right:-4px;bottom:-6px;background:var(--deep);border:1px solid rgba(255,23,68,.15);border-radius:12px;"></div>
+          <div class="deck-shadow" style="top:3px;left:2px;right:-2px;bottom:-3px;background:var(--deep);border:1px solid rgba(255,23,68,.25);border-radius:12px;"></div>
+          <div class="deck-back hazard">☠️</div>
+          <div style="position:absolute;bottom:10px;left:0;right:0;text-align:center">
+            <div class="deck-count" id="hazard-deck-count">10</div>
+            <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)">REMAINING</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Played area -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;min-width:var(--card-w)">
+        <div class="deck-pile-label" style="color:var(--muted)" id="played-label">DRAW A CARD</div>
+        <div id="played-card-zone" style="width:var(--card-w);min-height:var(--card-h);display:flex;align-items:center;justify-content:center">
+          <div style="font-size:48px;opacity:.2">🌙</div>
+        </div>
+      </div>
+
+      <!-- Resource deck -->
+      <div class="deck-pile-wrap">
+        <div class="deck-pile-label" style="color:var(--green)">⚡ RESOURCES</div>
+        <div class="deck-pile" id="resource-deck-pile">
+          <div class="deck-shadow" style="top:6px;left:4px;right:-4px;bottom:-6px;background:var(--deep);border:1px solid rgba(0,230,118,.12);border-radius:12px;"></div>
+          <div class="deck-shadow" style="top:3px;left:2px;right:-2px;bottom:-3px;background:var(--deep);border:1px solid rgba(0,230,118,.22);border-radius:12px;"></div>
+          <div class="deck-back resource">⚡</div>
+          <div style="position:absolute;bottom:10px;left:0;right:0;text-align:center">
+            <div class="deck-count" id="resource-deck-count">0</div>
+            <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)">REMAINING</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Narrator -->
+    <div class="narrator-game">
+      <div class="narrator-game-text" id="narrator-text">Tap the hazard deck to begin. LUNA-7 is watching. And judging. Mostly judging.</div>
+    </div>
+
+    <!-- Action row -->
+    <div class="action-row" id="action-row"></div>
+
+  </div>
+</div>
+
+<!-- ══ GAME OVER ══ -->
+<div id="screen-gameover" class="screen" role="main">
+  <div class="go-wrap">
+    <div class="go-title" id="go-title">MISSION COMPLETE</div>
+    <div style="font-size:72px" id="go-emoji">🌕</div>
+    <div class="rank-badge">
+      <div class="rank-label">YOUR LUNAR RANK</div>
+      <div class="rank-title" id="go-rank">MOON SURVIVOR</div>
+      <div class="rank-sub" id="go-rank-sub">You were there.</div>
+    </div>
+    <div class="score-big" id="go-score">0</div>
+    <div class="score-label">FINAL SCORE</div>
+    <div class="narrator-box" style="width:100%">
+      <div class="narrator-text" id="go-narrator">...</div>
+    </div>
+    <div class="go-stats">
+      <div class="go-stat">
+        <div class="go-stat-label">✅ CHALLENGES WON</div>
+        <div class="go-stat-val" id="go-wins" style="color:var(--green)">0</div>
+      </div>
+      <div class="go-stat">
+        <div class="go-stat-label">❌ CHALLENGES LOST</div>
+        <div class="go-stat-val" id="go-losses" style="color:var(--red)">0</div>
+      </div>
+      <div class="go-stat">
+        <div class="go-stat-label">🎲 LUCKY WINS</div>
+        <div class="go-stat-val" id="go-lucky" style="color:var(--purple)">0</div>
+      </div>
+      <div class="go-stat">
+        <div class="go-stat-label">⚡ CARDS PLAYED</div>
+        <div class="go-stat-val" id="go-cards" style="color:var(--amber)">0</div>
+      </div>
+      <div class="go-stat">
+        <div class="go-stat-label">🎲 NAT 1s</div>
+        <div class="go-stat-val" id="go-nat1s" style="color:var(--red)">0</div>
+      </div>
+      <div class="go-stat">
+        <div class="go-stat-label">🌕 MIRACLES</div>
+        <div class="go-stat-val" id="go-miracles" style="color:#c8b4ff">0</div>
+      </div>
+      <div class="go-stat">
+        <div class="go-stat-label">❤️ LIVES LEFT</div>
+        <div class="go-stat-val" id="go-lives-left" style="color:var(--red)">0</div>
+      </div>
+    </div>
+    <div class="progress-row" id="go-progress"></div>
+    <button class="btn btn-primary" onclick="restartGame()" style="width:100%;max-width:280px">🔄 RELAUNCH MISSION</button>
+  </div>
+</div>
+<!-- TIER TRANSITION MODAL -->
+<div class="tier-transition-backdrop" id="tier-transition-backdrop">
+  <div class="tier-transition-modal">
+    <span class="tier-transition-icon" id="tier-icon">🌑</span>
+    <div class="tier-transition-label" id="tier-label">LUNA-7 TRANSMISSION</div>
+    <div class="tier-transition-quote" id="tier-quote">...</div>
+    <button class="btn btn-danger" onclick="closeTierTransition()" style="width:100%">😬 UNDERSTOOD. DRAW NEXT CARD.</button>
+  </div>
+</div>
+<!-- LUCK SHOT MODAL -->
+<div class="luck-shot-modal-backdrop" id="luck-shot-wrap">
+  <div class="luck-shot-modal">
+    <div class="luck-shot-title">🎯 LUNAR LUCK SHOT</div>
+    <div class="luck-shot-sub" id="luck-shot-sub">Hit SHOOT when the needle is in the green zone</div>
+    <div class="luck-bar-wrap" id="luck-bar-wrap">
+      <div class="luck-bar-danger"></div>
+      <div class="luck-bar-win" id="luck-win-zone" style="left:30%;width:20%">
+        <div class="luck-bar-win-label">WIN</div>
+      </div>
+      <div class="luck-bar-needle" id="luck-needle" style="left:0%"></div>
+    </div>
+    <div class="luck-shot-info" id="luck-shot-info">Watch the needle · press SHOOT to stop it</div>
+    <div class="luck-shot-actions">
+      <button class="btn btn-luck" id="shoot-btn" onclick="takeLuckShot()" style="flex:1">🎯 SHOOT!</button>
+      <button class="btn btn-ghost" onclick="cancelLuckShot()" style="min-width:100px">↩ BACK</button>
+    </div>
+  </div>
+</div>
+<!-- HELP MODAL -->
+<div class="help-modal-backdrop" id="help-modal-backdrop" onclick="closeHelp(event)">
+  <div class="help-modal" onclick="event.stopPropagation()">
+    <div class="help-modal-header">
+      <div class="help-modal-title">❓ MISSION BRIEFING</div>
+      <button class="help-close-btn" onclick="closeHelp()">✕</button>
+    </div>
+    <div class="help-tabs">
+      <button class="help-tab active" onclick="switchHelpTab('flow',this)">HOW TO PLAY</button>
+      <button class="help-tab" onclick="switchHelpTab('cards',this)">CARD GUIDE</button>
+      <button class="help-tab" onclick="switchHelpTab('skills',this)">SKILLS</button>
+    </div>
+    <div class="help-body">
+
+      <!-- TAB: HOW TO PLAY -->
+      <div class="help-panel active" id="help-flow">
+        <div class="help-step">
+          <div class="help-step-num">1</div>
+          <div class="help-step-content">
+            <div class="help-step-title">ALLOCATE SKILLS</div>
+            <div class="help-step-text">Distribute 5 bonus points across Science, Engineering, Resources, and Luck. Everyone starts at 1 in each. This is your permanent base — choose wisely.</div>
+          </div>
+        </div>
+        <div class="help-step">
+          <div class="help-step-num">2</div>
+          <div class="help-step-content">
+            <div class="help-step-title">DRAW A CHALLENGE</div>
+            <div class="help-step-text">Tap the red hazard deck. A challenge card flips revealing what skill it requires and how much of it you need. The challenge modal opens automatically.</div>
+          </div>
+        </div>
+        <div class="help-step">
+          <div class="help-step-num">3</div>
+          <div class="help-step-content">
+            <div class="help-step-title">CHOOSE YOUR APPROACH</div>
+            <div class="help-step-text">You have three options — and only one per challenge:<br><br>
+            <strong style="color:var(--green)">▸ Play resource cards</strong> from your hand to boost stats for this challenge only (TEMP) or permanently (PERM).<br><br>
+            <strong style="color:var(--purple)">▸ Luck Shot</strong> — a timing minigame. Hit the needle in the green window. Fail and lose 1 Luck point permanently.<br><br>
+            <strong style="color:#c8b4ff)">▸ Hail Mary</strong> — 5% pure chaos chance. No skill required. No guarantees either.</div>
+          </div>
+        </div>
+        <div class="help-step">
+          <div class="help-step-num">4</div>
+          <div class="help-step-content">
+            <div class="help-step-title">RESOLVE & DRAW</div>
+            <div class="help-step-text">Pass the challenge and score points. Fail and lose a life. Either way, draw 1 resource card from the green deck to replenish your hand. If your hand exceeds 6 cards you must discard one.</div>
+          </div>
+        </div>
+        <div class="help-step">
+          <div class="help-step-num">5</div>
+          <div class="help-step-content">
+            <div class="help-step-title">SURVIVE 10 ROUNDS</div>
+            <div class="help-step-text">Clear all 10 challenges before losing 3 lives and the Moon is yours. Difficulty ramps hard — early rounds are warmup, late rounds require multiple high skills simultaneously.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: CARD GUIDE -->
+      <div class="help-panel" id="help-cards">
+
+        <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);text-align:center;margin-bottom:14px;letter-spacing:.08em">
+          👆 HOVER or TAP the numbered dots to learn what each part of a card means
+        </div>
+
+        <!-- TWO CARD LAYOUT -->
+        <div class="help-cards-row">
+
+          <!-- HAZARD CARD -->
+          <div class="help-card-wrap">
+            <div style="font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;letter-spacing:.15em;color:var(--red);text-align:center;margin-bottom:8px">☠️ HAZARD CARD</div>
+            <div class="help-mock-card hazard-mock" id="hmock-hazard">
+              <!-- Card visuals -->
+              <div class="hmc-bar hazard-bar"></div>
+              <div class="hmc-inner">
+                <div class="hmc-badge hazard-badge">HAZARD</div>
+                <div class="hmc-emoji">☀️</div>
+                <div class="hmc-name">Solar Flare Incoming</div>
+                <div class="hmc-flavor">"Just a little radiation. The good news: you might develop superpowers."</div>
+                <div class="hmc-req-row">
+                  <div>
+                    <div class="hmc-req-skill science">SCIENCE</div>
+                    <div class="hmc-req-have">You have: 2</div>
+                  </div>
+                  <div class="hmc-req-num low">4</div>
+                </div>
+              </div>
+              <!-- Hotspots -->
+              <div class="hspot" style="top:2px;left:50%;transform:translateX(-50%)" data-tip="haz-bar">
+                <div class="hspot-dot">1</div>
+                <div class="hspot-tip">
+                  <strong>COLOR BAR</strong><br>Red = Hazard card. Green = Resource card. Color also matches the required skill type.
+                </div>
+              </div>
+              <div class="hspot" style="top:38px;left:14px" data-tip="haz-badge">
+                <div class="hspot-dot">2</div>
+                <div class="hspot-tip right">
+                  <strong>CARD TYPE BADGE</strong><br>Confirms this is a HAZARD — a challenge you must overcome to survive.
+                </div>
+              </div>
+              <div class="hspot" style="top:60px;left:50%;transform:translateX(-50%)" data-tip="haz-emoji">
+                <div class="hspot-dot">3</div>
+                <div class="hspot-tip">
+                  <strong>CRISIS EMOJI</strong><br>Visual shorthand for what's going wrong. Purely thematic — but very on-brand.
+                </div>
+              </div>
+              <div class="hspot" style="top:108px;right:10px" data-tip="haz-name">
+                <div class="hspot-dot">4</div>
+                <div class="hspot-tip left">
+                  <strong>CARD NAME</strong><br>The name of the crisis. Descriptive enough that you know what LUNA-7 is panicking about.
+                </div>
+              </div>
+              <div class="hspot" style="top:138px;left:10px" data-tip="haz-flavor">
+                <div class="hspot-dot">5</div>
+                <div class="hspot-tip right">
+                  <strong>FLAVOR TEXT</strong><br>LUNA-7's editorial commentary. Not mechanically useful. Spiritually essential.
+                </div>
+              </div>
+              <div class="hspot" style="bottom:38px;left:10px" data-tip="haz-req">
+                <div class="hspot-dot">6</div>
+                <div class="hspot-tip right">
+                  <strong>SKILL REQUIREMENT</strong><br>Which skill is needed and how much. Your stat must meet or beat the number on the right to pass automatically.
+                </div>
+              </div>
+              <div class="hspot" style="bottom:32px;right:10px" data-tip="haz-num">
+                <div class="hspot-dot">7</div>
+                <div class="hspot-tip left">
+                  <strong>REQUIREMENT NUMBER</strong><br>The threshold. Red = you fall short. Green = you meet or beat it. Play resource cards to close the gap.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RESOURCE CARD -->
+          <div class="help-card-wrap">
+            <div style="font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;letter-spacing:.15em;color:var(--green);text-align:center;margin-bottom:8px">⚡ RESOURCE CARD</div>
+            <div class="help-mock-card resource-mock" id="hmock-resource">
+              <!-- Card visuals -->
+              <div class="hmc-bar resource-bar"></div>
+              <div class="hmc-inner">
+                <div class="hmc-badge resource-badge">RESOURCE</div>
+                <div class="hmc-emoji">🤖</div>
+                <div class="hmc-name">Repair Drone Deployment</div>
+                <div class="hmc-flavor">"Gerald handles the crisis so you don't have to."</div>
+                <div class="hmc-boost-row">
+                  <div class="hmc-boost-label">⚡ TEMP BOOST</div>
+                  <div class="hmc-boost-val engineering">+2 ENG</div>
+                </div>
+                <div class="hmc-perm-row">
+                  <div class="hmc-boost-label" style="color:var(--amber)">🔒 PERM (rare)</div>
+                  <div class="hmc-boost-val" style="color:var(--amber)">+2 FOREVER</div>
+                </div>
+              </div>
+              <!-- Hotspots -->
+              <div class="hspot" style="top:2px;left:50%;transform:translateX(-50%)" data-tip="res-bar">
+                <div class="hspot-dot green-dot">1</div>
+                <div class="hspot-tip">
+                  <strong>GREEN BAR</strong><br>Green = Resource card. A tool you can play from your hand to help with a challenge.
+                </div>
+              </div>
+              <div class="hspot" style="top:38px;left:14px" data-tip="res-badge">
+                <div class="hspot-dot green-dot">2</div>
+                <div class="hspot-tip right">
+                  <strong>RESOURCE BADGE</strong><br>Confirms this card is a resource. Can only be played during an active challenge — not before drawing one.
+                </div>
+              </div>
+              <div class="hspot" style="top:108px;right:10px" data-tip="res-name">
+                <div class="hspot-dot green-dot">3</div>
+                <div class="hspot-tip left">
+                  <strong>CARD NAME</strong><br>The equipment or action being deployed. Each card has unique flavor tied to lunar colonization.
+                </div>
+              </div>
+              <div class="hspot" style="bottom:72px;left:10px" data-tip="res-temp">
+                <div class="hspot-dot green-dot">4</div>
+                <div class="hspot-tip right">
+                  <strong>⚡ TEMP BOOST</strong><br>Most cards are TEMP. The boost applies for this challenge only, then evaporates. Card is consumed win or lose.
+                </div>
+              </div>
+              <div class="hspot" style="bottom:38px;left:10px" data-tip="res-perm">
+                <div class="hspot-dot amber-dot">5</div>
+                <div class="hspot-tip right">
+                  <strong>🔒 PERM BOOST (rare)</strong><br>Gold-bordered cards permanently raise your base stat forever. They never appear in your starting hand — only found mid-game. Activate them wisely.
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Difficulty tiers still useful as reference -->
+        <div class="help-section-title" style="margin-top:18px">DIFFICULTY TIERS</div>
+        <div class="help-card-anatomy">
+          <div class="help-anatomy-row"><span class="help-anatomy-label" style="color:var(--green)">ROUNDS 1-3</span><span class="help-anatomy-desc">Single skill required, low threshold. Warmup.</span></div>
+          <div class="help-anatomy-row"><span class="help-anatomy-label" style="color:var(--amber)">ROUNDS 4-7</span><span class="help-anatomy-desc">Dual skills required, medium-high threshold. Resources start mattering.</span></div>
+          <div class="help-anatomy-row"><span class="help-anatomy-label" style="color:var(--red)">ROUNDS 8-10</span><span class="help-anatomy-desc">Dual skills, brutal thresholds. You will almost certainly need resource cards AND luck.</span></div>
+        </div>
+      </div>
+
+      <!-- TAB: SKILLS -->
+      <div class="help-panel" id="help-skills">
+        <div class="help-skill-row">
+          <div class="help-skill-icon science">🔬</div>
+          <div class="help-skill-info">
+            <div class="help-skill-name science">SCIENCE</div>
+            <div class="help-skill-desc">Covers radiation, biology, atmosphere, and research challenges. Invest here if you want to handle cosmic events and biological crises.</div>
+          </div>
+        </div>
+        <div class="help-skill-row">
+          <div class="help-skill-icon engineering">⚙️</div>
+          <div class="help-skill-info">
+            <div class="help-skill-name engineering">ENGINEERING</div>
+            <div class="help-skill-desc">Structures, repairs, EVA suits, and hardware failures. The Moon will try to break your base. Engineering is what keeps it standing.</div>
+          </div>
+        </div>
+        <div class="help-skill-row">
+          <div class="help-skill-icon resources">📦</div>
+          <div class="help-skill-info">
+            <div class="help-skill-name resources">RESOURCES</div>
+            <div class="help-skill-desc">Supply chain, food, water, life support, and crew morale. Running out of anything on the Moon is a very bad time.</div>
+          </div>
+        </div>
+        <div class="help-skill-row">
+          <div class="help-skill-icon luck">🎲</div>
+          <div class="help-skill-info">
+            <div class="help-skill-name luck">LUCK</div>
+            <div class="help-skill-desc">Controls the Luck Shot win window size. Luck 1 = 8% window. Luck 6 = 40% window. Each failed Luck Shot costs 1 Luck point permanently. A valid build strategy — but a risky one.</div>
+          </div>
+        </div>
+
+        <div class="help-section-title" style="margin-top:16px">HAND RULES</div>
+        <div class="help-card-anatomy">
+          <div class="help-anatomy-row"><span class="help-anatomy-label">MAX 6 CARDS</span><span class="help-anatomy-desc">If you draw a 7th card you must discard one immediately.</span></div>
+          <div class="help-anatomy-row"><span class="help-anatomy-label">1 CARD DRAWN</span><span class="help-anatomy-desc">You draw exactly 1 resource card after every challenge, win or lose.</span></div>
+          <div class="help-anatomy-row"><span class="help-anatomy-label" style="color:var(--amber)">PERM CARDS</span><span class="help-anatomy-desc">Never appear in your starting hand. Only found via mid-game resource draws.</span></div>
+          <div class="help-anatomy-row"><span class="help-anatomy-label">TEMP CARDS</span><span class="help-anatomy-desc">Boost lasts one challenge only. Card consumed win or lose. No take-backs once played.</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<!-- STAT SIDEBAR -->
+<div class="stat-sidebar" id="stat-sidebar">
+  <div class="stat-pip science">
+    <div class="stat-pip-icon">🔬</div>
+    <div class="stat-pip-val" id="sb-science">0</div>
+  </div>
+  <div class="stat-pip-divider"></div>
+  <div class="stat-pip engineering">
+    <div class="stat-pip-icon">⚙️</div>
+    <div class="stat-pip-val" id="sb-engineering">0</div>
+  </div>
+  <div class="stat-pip-divider"></div>
+  <div class="stat-pip resources">
+    <div class="stat-pip-icon">📦</div>
+    <div class="stat-pip-val" id="sb-resources">0</div>
+  </div>
+  <div class="stat-pip-divider"></div>
+  <div class="stat-pip luck">
+    <div class="stat-pip-icon">🎲</div>
+    <div class="stat-pip-val" id="sb-luck">0</div>
+  </div>
+</div>
+
+<!-- HAND TRAY -->
+<div class="hand-tray" id="hand-tray" style="display:none">
+  <div class="hand-tray-inner" id="hand-tray-inner"></div>
+</div>
+
+<!-- EXPANDED CARD OVERLAY -->
+<div class="expanded-card-overlay" id="expanded-overlay" onclick="collapseExpandedCard(event)">
+  <div class="expanded-card" id="expanded-card-el" onclick="event.stopPropagation()">
+    <!-- filled by JS -->
+  </div>
+</div>
+
+<!-- CHALLENGE MODAL -->
+<div class="challenge-modal-backdrop" id="challenge-modal-backdrop">
+  <div class="ch-modal-wrap">
+    <!-- Floating stat bar above the card -->
+    <div class="ch-stat-bar">
+      <div class="ch-stat-item science">🔬 <span id="chsb-science">0</span></div>
+      <div class="ch-stat-item engineering">⚙️ <span id="chsb-engineering">0</span></div>
+      <div class="ch-stat-item resources">📦 <span id="chsb-resources">0</span></div>
+      <div class="ch-stat-item luck">🎲 <span id="chsb-luck">0</span></div>
+    </div>
+    <!-- The modal card -->
+    <div class="challenge-modal">
+      <div class="ch-top"></div>
+      <div class="ch-body" id="challenge-modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div class="modal-backdrop" id="result-backdrop">
+  <div id="result-modal-inner"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const CHALLENGES = [
+  // ── TIER 1 (rounds 1-3): single skill, max need 3 ──
+  {
+    id:'c01', tier:1, emoji:'☀️', name:'Solar Flare Incoming',
+    flavor:'"Just a little radiation. The good news: you might develop superpowers. The bad news: you won\'t."',
+    desc:'A Class X solar flare is heading straight for the base. Reinforce shielding and get everyone underground.',
+    reqs:[{skill:'science',need:3}],
+    failText:'Three of your crew now glow faintly in the dark. HR is involved.',
+    passText:'Shielding held. Your dosimeters are giving you nasty looks, but everyone\'s alive.',
+    nat1:'The shielding collapsed during setup, the emergency alarm played a 90s pop song instead of a warning, and someone microwaved fish during the evacuation. A perfect storm of disaster.'
+  },
+  {
+    id:'c02', tier:1, emoji:'💨', name:'Micrometeorite Shower',
+    flavor:'"Space is mostly empty. Except for right now. Right now it\'s very full of tiny angry rocks."',
+    desc:'A stream of micrometeorites is about to pepper the habitat hull. Execute hull integrity protocols immediately.',
+    reqs:[{skill:'engineering',need:3}],
+    failText:'The hull is now aerodynamically ventilated. Involuntarily.',
+    passText:'The hull held! The pockmarks give it character.',
+    nat1:'The repair drone tripped over a cable, the patch kit was in the wrong locker, and the manual was in a language nobody reads. The hull now has more holes than a Moon-Swiss-cheese.'
+  },
+  {
+    id:'c03', tier:1, emoji:'🌡️', name:'Thermal Regulation Failure',
+    flavor:'"The moon swings from 250°F to -290°F. You\'re in the bad middle place."',
+    desc:'The thermal control system is failing. Temperatures inside are swinging between hot tub and meat locker.',
+    reqs:[{skill:'engineering',need:2}],
+    failText:'Two crew members refuse to leave their thermally stable sleeping bags. You understand.',
+    passText:'Stabilized. The base is a comfortable 70°F. Everyone pretends the last hour didn\'t happen.',
+    nat1:'You pressed the wrong panel button, accidentally set the base to "sauna mode," then "cryogenic mode," and the thermostat screen now just shows a frowning emoji on repeat.'
+  },
+  // ── TIER 2 (rounds 4-7): single or dual skill, needs up to 5 ──
+  {
+    id:'c04', tier:2, emoji:'🌱', name:'Bioreactor Contamination',
+    flavor:'"Something is growing in the food lab that wasn\'t planted there. It has opinions."',
+    desc:'An unknown biological contaminant has infected the hydroponic bay. Food supply and crew health both at risk.',
+    reqs:[{skill:'science',need:4}],
+    failText:'The new organism is edible. It tastes like regret.',
+    passText:'Containment successful. The organism has been catalogued and given a name. (Dave.)',
+    nat1:'Quarantine protocols were initiated in the wrong room, Dave escaped into the ventilation system, and the crew is now on a first-name basis with something that shouldn\'t exist.'
+  },
+  {
+    id:'c05', tier:1, emoji:'👣', name:"Armstrong's Footprints GONE",
+    flavor:'"We didn\'t even DO anything. They were just sitting there."',
+    desc:"You drove the rover 400 meters too far east. Historic 1969 footprints: obliterated. NASA won't stop calling.",
+    reqs:[{skill:'resources',need:2}],
+    failText:"Trending on Earth for 3 days. The hashtag is #MoonClowns.",
+    passText:'Crisis PR managed. You blamed seismic activity. Nobody believes you but they appreciate the effort.',
+    nat1:'The press release autocorrected "geology survey" to "intentional vandalism," you accidentally CC\'d CNN, and your apology video froze on the worst possible frame.'
+  },
+  {
+    id:'c06', tier:2, emoji:'🚰', name:'Water Ice Extraction Failure',
+    flavor:'"Water is in the dark crater. In ice form. This is fine."',
+    desc:'Polar ice extraction jammed. Water recycler reserves at 18%. Crew is eyeing each other\'s hydration packs.',
+    reqs:[{skill:'resources',need:3}],
+    failText:"Ration mode activated. Coffee privileges suspended. A mutiny is forming.",
+    passText:'Extraction back online. Someone is crying into their rehydrated meal and you respect it.',
+    nat1:'The extraction drill hit a rock, launched a chunk of ice directly into a sensor array, killed the backup pump, and Dr. Patel took things personally and went on water strike.'
+  },
+  // ── TIER 3 (rounds 8-10): dual/multi skill, needs 4-6 each ──
+  {
+    id:'c07', tier:3, emoji:'🏗️', name:'Habitat Expansion Collapse',
+    flavor:'"Lunar regolith is basically evil powder that gets in everything."',
+    desc:'New habitat module collapsed during assembly. Regolith more abrasive and unstable than anticipated.',
+    reqs:[{skill:'engineering',need:4}],
+    failText:"Module is flat. You've renamed it 'the patio.'",
+    passText:"Rebuilt with improved anchoring. It's not pretty. It's standing. That's enough.",
+    nat1:'The supports failed sequentially like dominos, the backup supports were installed upside-down per the manual, and the module is now technically underground.'
+  },
+  {
+    id:'c08', tier:2, emoji:'🌌', name:'Cosmic Ray Spike',
+    flavor:'"Galactic cosmic rays aren\'t from our galaxy. Whose galaxy? Unknown. That\'s worse somehow."',
+    desc:"Unexpected surge in galactic cosmic radiation threatening electronics and crew DNA simultaneously.",
+    reqs:[{skill:'science',need:3}],
+    failText:"Two laptops dead. One crew member's hair grew back inexplicably.",
+    passText:"Faraday shielding engaged in time. DNA intact. Laptops alive.",
+    nat1:"The shielding specs were entered in the wrong units, the backup dosimeters were calibrated for Earth, and three laptops rebooted to Windows 95 for reasons nobody will ever explain."
+  },
+  {
+    id:'c09', tier:2, emoji:'🌀', name:'Moonquake',
+    flavor:'"The Moon doesn\'t have plate tectonics. It has spite tectonics."',
+    desc:'A 4.8 magnitude deep moonquake shaking the entire base. Structures, pipes, and breakfast at risk.',
+    reqs:[{skill:'engineering',need:3},{skill:'science',need:2}],
+    failText:"Three junction seals cracked. Breakfast did not survive.",
+    passText:"Seismic dampeners activated. Breakfast spilled. Base held.",
+    nat1:"The dampeners deployed backwards, the monitoring system read the quake as a firmware update request, and someone definitely screamed. Nobody is claiming the scream."
+  },
+  {
+    id:'c10', tier:1, emoji:'🏳️', name:'The Flag Fell Over (Again)',
+    flavor:'"It\'s happened 11 times. We\'re just saying."',
+    desc:"Flag blew over — except there's no wind on the Moon — raising questions mission control asked you not to investigate.",
+    reqs:[{skill:'science',need:2}],
+    failText:"You investigated. Mission control was very clear about the forms. In triplicate.",
+    passText:"Flag re-planted with weighted base. You did not investigate. You are a professional.",
+    nat1:"You investigated. Then you investigated the investigation. Then you filed a report about the investigation of the investigation. NASA has sent a very polite cease-and-desist."
+  },
+  {
+    id:'c11', tier:3, emoji:'👽', name:"Uh... What is THAT",
+    flavor:'"LUNA-7 uses the term \'unregistered geological anomaly with apparent locomotion\'."',
+    desc:"A sensor ping reflecting off something moving on the surface. Not a rover. Not a shadow. Moving on purpose.",
+    reqs:[{skill:'science',need:5}],
+    failText:"You took a photo. It's blurry. Earth says it's a rock.",
+    passText:"Spectrographic analysis complete. Thermal gradient artifact. Probably. You're keeping the photo.",
+    nat1:"You attempted contact using three different protocols, accidentally transmitted your crew's Spotify playlist into space, and the anomaly appeared to respond to the bass drop. Logged as 'inconclusive.'"
+  },
+  {
+    id:'c12', tier:2, emoji:'💻', name:'Navigation Computer Crash',
+    flavor:'"Blue Screen of Death. On the Moon. The irony."',
+    desc:'Primary navigation and docking computer crashed mid-resupply burn. Manual override required immediately.',
+    reqs:[{skill:'engineering',need:4}],
+    failText:"Resupply pod drifted 40km east. Recovery took 6 hours.",
+    passText:"Manual guidance successful. Everyone agrees not to mention the Blue Screen to Earth.",
+    nat1:"Manual override opened the wrong menu, the backup system was in hibernate mode, and the resupply pod has now achieved its own stable lunar orbit. It is technically a satellite."
+  },
+  {
+    id:'c13', tier:3, emoji:'🍕', name:'Supply Drop Malfunction',
+    flavor:'"Six months of supplies. One parachute. Zero atmosphere. You do the math."',
+    desc:'Resupply capsule burned up most cargo on impact. 9 days of food for a 30-day crew.',
+    reqs:[{skill:'resources',need:4}],
+    failText:"Rationing at 400 calories/day. Someone ate the emergency decorative plant.",
+    passText:"Emergency rationing activated. Crew annoyed but nourished. The plant survived.",
+    nat1:"Ration calculations were done in the wrong timezone, the emergency reserves were labeled in a unit nobody had heard of, and the decorative plant has been formally promoted to food."
+  },
+  {
+    id:'c14', tier:2, emoji:'🧪', name:'Oxygen Scrubber Failure',
+    flavor:'"CO₂ poisoning is subtle. You feel fine right up until you definitely do not."',
+    desc:'CO₂ scrubber offline. Levels climbing. About 90 minutes before cognitive function declines noticeably.',
+    reqs:[{skill:'science',need:3}],
+    failText:"Crew made several very confident but very wrong decisions in the last hour.",
+    passText:"Scrubber back online. Everyone mildly embarrassed by what they said.",
+    nat1:"The replacement scrubber cartridge was installed upside-down, the diagnostic tool cheerfully reported everything as 'nominal,' and the crew held a very enthusiastic but deeply confused team meeting."
+  },
+  {
+    id:'c15', tier:3, emoji:'🌑', name:'14-Day Lunar Night',
+    flavor:'"Two weeks of darkness. No sun. Just vibes and battery reserves."',
+    desc:'Solar panels offline for 14 days. Every watt must be conserved with extreme precision.',
+    reqs:[{skill:'resources',need:5},{skill:'engineering',need:3}],
+    failText:"Base lost power on day 11. They don't discuss day 12.",
+    passText:"Power managed flawlessly across 14 days. Crew emerged pale and victorious.",
+    nat1:"Power spreadsheet had a formula error, the backup generator kicked in 48 hours late, the emergency lighting ran off a children's toy battery, and someone tried to charge a phone during a brownout."
+  },
+  {
+    id:'c16', tier:1, emoji:'🤖', name:'Rover Goes Rogue',
+    flavor:'"It\'s not AI. It\'s just a really motivated rock collector with boundary issues."',
+    desc:'Autonomous rover ignoring all recall signals, digging toward the crater rim with great enthusiasm.',
+    reqs:[{skill:'engineering',need:2}],
+    failText:"Rover fell into crater. Its samples were interesting, which makes it worse.",
+    passText:"Override successful. Renamed it Compliant.",
+    nat1:"Override signal was broadcast on the wrong frequency, accidentally disabling three satellites, a garage door in Arizona, and summoning the rogue rover's cousin from storage bay 4."
+  },
+  {
+    id:'c17', tier:2, emoji:'🔋', name:'Battery Acid Leak',
+    flavor:'"The battery array is leaking. The moon doesn\'t have a Home Depot."',
+    desc:"Electrolyte solution leaking from three cells. Reaches the junction and you lose the entire east wing.",
+    reqs:[{skill:'engineering',need:3}],
+    failText:"East wing lost power. Three experiments deleted themselves in protest.",
+    passText:"Leak contained. East wing lives.",
+    nat1:"The sealant applicator dispensed the sealant in the wrong order, sealed the wrong junction, then got stuck to Dr. Kim's glove, then to the panel, then to the floor. This is now a three-person job."
+  },
+  {
+    id:'c18', tier:3, emoji:'🧬', name:'Bone Density Crisis',
+    flavor:'"1/6th gravity for eight months. Your skeleton has taken a gap year."',
+    desc:'Crew bone density dropped 12% beyond acceptable thresholds. Medical intervention or EVAs suspended.',
+    reqs:[{skill:'science',need:4}],
+    failText:"EVAs suspended. Dr. Chen has become unreasonably passionate about calcium.",
+    passText:"New protocol implemented. Dr. Chen's calcium enthusiasm remains high regardless.",
+    nat1:"The treatment protocol was imported from a Mars study by mistake, the resistance equipment broke during orientation, and Dr. Chen has now printed calcium supplements on the 3D printer and is distributing them aggressively."
+  },
+  {
+    id:'c19', tier:1, emoji:'📡', name:'Comms Blackout',
+    flavor:'"384,000 km from Earth and the WiFi went out."',
+    desc:'Solar interference knocked out all Earth-Moon comms. Alone out here for 72 hours minimum.',
+    reqs:[{skill:'resources',need:3}],
+    failText:"Made decisions Earth would have advised against. They're calling it 'bold.'",
+    passText:"Operated autonomously for 72 hours. Zero critical incidents.",
+    nat1:"Autonomous operations kicked in the wrong protocol, base switched to 'party mode' instead of 'contingency mode,' the emergency broadcast looped a motivational speech from 2019, and nobody could turn it off for 14 hours."
+  },
+  {
+    id:'c20', tier:3, emoji:'🏠', name:'Psychosocial Breakdown',
+    flavor:'"Someone ate someone else\'s labeled yogurt. This is how it ends."',
+    desc:'Crew cohesion at critical failure. Two senior members refuse same airlock. Productivity at 22%.',
+    reqs:[{skill:'resources',need:4}],
+    failText:"The yogurt person is on solo EVA duty indefinitely.",
+    passText:"Conflict resolved. The yogurt situation formally documented as a learning moment.",
+    nat1:"The conflict resolution session devolved into three simultaneous side-arguments, the mediator joined the wrong side, someone re-labeled all the yogurt in protest, and productivity dropped to 8% before anyone noticed."
+  }
+];
+
+const RESOURCES = [
+  // ── TEMP cards (majority) — boost lasts for that challenge only, card consumed ──
+  { id:'r01', perm:false, emoji:'📚', name:'Lunar Science Field Manual', desc:'Updated field manual covering lunar geology, radiation biology, and research protocols.', boostSkill:'science', boostAmount:1, narratorLine:"Turns out the manual had a chapter you skipped. Temporary fix. Permanent lesson." },
+  { id:'r02', perm:false, emoji:'🔧', name:'3D Printed Tool Kit', desc:'On-site fabrication gives you specialized repair tools sized for this exact problem.', boostSkill:'engineering', boostAmount:1, narratorLine:"Single-use tools for a single-use crisis. Very on-brand for this mission." },
+  { id:'r03', perm:false, emoji:'🌾', name:'Hydroponic Emergency Ration', desc:'Emergency food reserves buy the crew critical focus time for this crisis only.', boostSkill:'resources', boostAmount:1, narratorLine:"One crisis, one ration pack. The crew ate it. It helped. It's gone now." },
+  { id:'r04', perm:false, emoji:'🤖', name:'Repair Drone Deployment', desc:'Gerald gets deployed for this specific issue. Gerald will need to recharge after.', boostSkill:'engineering', boostAmount:2, narratorLine:"Gerald gave everything. Gerald needs a nap. Gerald will be back next crisis. Maybe." },
+  { id:'r05', perm:false, emoji:'☢️', name:'Emergency Rad Shield Panels', desc:'Temporary polyethylene shielding thrown up fast. Holds for one event, then it needs replacing.', boostSkill:'science', boostAmount:2, narratorLine:"Shielding deployed. Shielding depleted. That's how single-use works. Classic." },
+  { id:'r06', perm:false, emoji:'💎', name:'He-3 Trade Leverage', desc:'You cash in your Helium-3 chips for an emergency supply run. One time deal.', boostSkill:'resources', boostAmount:2, narratorLine:"You spent your leverage. Earth delivered. The leverage is gone. Hope it was worth it." },
+  { id:'r07', perm:false, emoji:'🧠', name:'MIT Emergency Consult', desc:'You burn a consultation call on this specific crisis. They solve it. They hang up.', boostSkill:'science', boostAmount:1, narratorLine:"The MIT team solved it and billed you. The invoice arrived faster than the solution." },
+  { id:'r08', perm:false, emoji:'🔋', name:'Emergency Battery Draw', desc:'You drain the reserve battery array to power through this crisis. It needs recharging.', boostSkill:'resources', boostAmount:2, narratorLine:"Power borrowed from future-you. Future-you is going to have opinions about this." },
+  { id:'r09', perm:false, emoji:'🏋️', name:'Crew Adrenaline Protocol', desc:'Everyone goes full send on this one crisis. You cannot sustain this intensity.', boostSkill:'science', boostAmount:1, narratorLine:"Peak performance. Briefly. The crew will need to lie down after this." },
+  { id:'r10', perm:false, emoji:'🛸', name:'Emergency Supply Cache', desc:'You crack open the emergency reserves for this crisis. One-time use only.', boostSkill:'resources', boostAmount:1, narratorLine:"Cache opened. Crisis handled. Cache gone. That was the last one. No pressure." },
+  { id:'r11', perm:false, emoji:'🌊', name:'Water Reserve Sacrifice', desc:'You burn through water reserves to cool systems and buy time for this crisis.', boostSkill:'resources', boostAmount:1, narratorLine:"Water spent. Problem solved. Thirst pending. Worth it? LUNA-7 reserves judgment." },
+  { id:'r12', perm:false, emoji:'🧪', name:'Single-Use Spectrometer Kit', desc:'Disposable field spectrometry kit. Accurate once. Then it\'s a paperweight.', boostSkill:'science', boostAmount:2, narratorLine:"Science deployed. Science consumed. The paperweight has been named. Moving on." },
+  { id:'r13', perm:false, emoji:'🏗️', name:'Emergency Regolith Patch', desc:'Fast-pack regolith repair kit. Handles one structural crisis before it crumbles itself.', boostSkill:'engineering', boostAmount:1, narratorLine:"Patched it. The patch will need a patch eventually. Not today\'s problem." },
+  { id:'r14', perm:false, emoji:'☀️', name:'Solar Surge Overclock', desc:'You push the solar array past safe limits for one crisis. It needs recovery time after.', boostSkill:'engineering', boostAmount:2, narratorLine:"Overclocked. Survived. The array is giving you a look. A very tired look." },
+  { id:'r15', perm:false, emoji:'🤝', name:'Emergency Team Meeting', desc:'You call a one-time all-hands crisis session. High energy. Unsustainable. Effective once.', boostSkill:'resources', boostAmount:1, narratorLine:"Meeting held. Crisis resolved. Three new arguments started. Net neutral. Fine." },
+  { id:'r16', perm:false, emoji:'🍀', name:"Lucky Rabbit's Foot", desc:'A synthetic polymer rabbit\'s foot. It vibrates weirdly during crises. One use only apparently.', boostSkill:'luck', boostAmount:1, narratorLine:"It worked once. It stopped vibrating. LUNA-7 is filing this under 'unexplained.'" },
+  { id:'r17', perm:false, emoji:'🎰', name:'Vegas Protocol — Single Hand', desc:'One high-stakes probability play. Advanced risk math applied to one crisis only.', boostSkill:'luck', boostAmount:1, narratorLine:"The math was applied. The math worked. The math has left the building." },
+  // ── PERM cards (4 total) — permanently raise base stat when activated ──
+  { id:'r18', perm:true, emoji:'⭐', name:'Morale Moonshot Training', desc:'🔒 PERMANENT: Crew intuition permanently sharpened by a legendary karaoke incident. Base Luck +2 forever.', boostSkill:'luck', boostAmount:2, narratorLine:"LUNA-7 cannot explain the karaoke data. The Luck boost is real. It is permanent. Do not question it." },
+  { id:'r19', perm:true, emoji:'🔬', name:'Advanced Science Certification', desc:'🔒 PERMANENT: Full crew recertification in lunar science protocols. Base Science +2 forever.', boostSkill:'science', boostAmount:2, narratorLine:"Certification complete. The Moon is slightly less likely to kill you via science. Permanently." },
+  { id:'r20', perm:true, emoji:'⚙️', name:'Engineering Mastery Module', desc:'🔒 PERMANENT: Crew completes full engineering mastery program. Base Engineering +2 forever.', boostSkill:'engineering', boostAmount:2, narratorLine:"Mastery achieved. Gerald is no longer the most competent engineer on the Moon. Probably." },
+  { id:'r21', perm:true, emoji:'📦', name:'Supply Chain Overhaul', desc:'🔒 PERMANENT: Full logistics restructure permanently improves resource capacity. Base Resources +2 forever.', boostSkill:'resources', boostAmount:2, narratorLine:"Supply chain fixed. Permanently. Future colonists will study this manifest. With respect." },
+];
+
+const RANKS = [
+  // luck-dominant
+  { build:'luck', minScore:0,   title:"Moon Gambler",           sub:"You bet everything on vibes. Statistically inadvisable. Somehow fine." },
+  { build:'luck', minScore:200, title:"Lucky Lunar Legend",     sub:"Not sure this would work next time, but who cares — you're HERE now." },
+  { build:'luck', minScore:350, title:"Cosmic Cowboy",          sub:"The Moon didn't see you coming. Honestly neither did LUNA-7." },
+  // science-dominant
+  { build:'science', minScore:0,   title:"Junior Moonologist",  sub:"You science-d at the Moon. It science-d back. Fair." },
+  { build:'science', minScore:200, title:"Lunar Nerd of Renown",sub:"You actually science-d the sh** out of this thing. The Moon respects you now." },
+  { build:'science', minScore:350, title:"Smarty-Pants Lunar Legend", sub:"You did SCIENCE. Real science. With graphs and everything. Neil is proud." },
+  // engineering-dominant
+  { build:'engineering', minScore:0,   title:"Space Handyperson",    sub:"You fixed things. They broke again. You fixed them again. Respect." },
+  { build:'engineering', minScore:200, title:"Chief Lunar Mechanic", sub:"Every bolt accounted for. Every seal intact. The Moon didn't break you." },
+  { build:'engineering', minScore:350, title:"Engineer of the Moon", sub:"The habitat stands because of YOU. Future colonists will know your name." },
+  // resource-dominant
+  { build:'resources', minScore:0,   title:"Supply Chain Survivor",  sub:"You rationed. You planned. You didn't starve. That's a win." },
+  { build:'resources', minScore:200, title:"Lunar Logistics Legend", sub:"Finite resources, infinite competence. The Moon ran out of moon before you ran out of plans." },
+  { build:'resources', minScore:350, title:"Grand Poobah of Provisions", sub:"Future colonists will study your supply chain methodology. In awe." },
+  // default
+  { build:'any', minScore:0,   title:"Moon Participant",        sub:"You were present. The Moon acknowledges this, grudgingly." },
+  { build:'any', minScore:200, title:"Commander of Moderate Competence", sub:"Not bad. Not great. Solidly above average for someone on the Moon." },
+  { build:'any', minScore:350, title:"Neil Armstrong Tier",     sub:"Write this on your tombstone. You earned it. On the MOON." }
+];
+
+const NARRATOR_DRAW = [
+  "Oh, this one's fun. For me, anyway.",
+  "Drawing your next challenge. Try not to flinch.",
+  "The Moon has something to say. It's not polite.",
+  "LUNA-7 has run the odds. They're not great.",
+  "Another day, another existential lunar crisis. Classic.",
+  "The deck shuffled. Your fate did not improve.",
+  "Tap the deck. Face your destiny. Or at least this round.",
+  "Something terrible awaits. I mean 'challenging.' Challenging awaits."
+];
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let S = {};
+function initState() {
+  S = {
+    skills: { science:1, engineering:1, resources:1, luck:1 },
+    allocPoints: 5,
+    lives: 3,
+    score: 0,
+    round: 0,
+    maxRounds: 10,
+    history: [],
+    hazardDeck: [],
+    resourceDeck: [],
+    hand: [],
+    redrawUsed: false,
+    currentCard: null,
+    phase: 'idle', // idle | card-drawn | resolving | luck-shot | awaiting-resource
+    pendingResult: null, // {card, passed, isLucky, isNat1}
+    // Tracking for build detection
+    luckChallenges: 0,
+    skillChallenges: 0,
+    resourceChallenges: 0,
+    luckyWins: 0,
+    cardsPlayed: 0,
+    nat1Count: 0,
+    miracleWins: 0,
+    // Boosters played this turn
+    boostedThisTurn: [], // array of resource card ids played this turn
+    dominantSkillUsed: null, // 'science'|'engineering'|'resources'
+    // luck shot state
+    luckShotActive: false,
+    luckShotRAF: null,
+    luckWinStart: 0,
+    luckWinEnd: 0,
+    // expanded card state
+    expandedCardId: null
+  };
+}
+initState();
+
+// ═══════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════
+function shuffle(arr) {
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function rnd(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+// Returns the CSS class and label for a resource card's boost badge
+function cardBoostClass(card){ return card.perm?'perm':card.isRedraw?'redraw':card.boostSkill; }
+function cardBoostLabel(card){ return card.perm?'🔒 PERM':card.isRedraw?'SPECIAL':'+'+card.boostAmount+' '+card.boostSkill.toUpperCase(); }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function setNarrator(t){ const el=document.getElementById('narrator-text'); if(el) el.textContent=t; }
+
+function updateHUD() {
+  const MAX=8;
+  document.getElementById('hud-lives').textContent = '❤️'.repeat(Math.max(0,S.lives))||'💀';
+  document.getElementById('hud-score').textContent = S.score;
+  document.getElementById('hud-round').textContent = `${S.round}/${S.maxRounds}`;
+  document.getElementById('hud-hand').textContent = S.hand.length;
+  document.getElementById('hazard-deck-count').textContent = S.hazardDeck.length;
+  document.getElementById('resource-deck-count').textContent = S.resourceDeck.length;
+
+  ['science','engineering','resources','luck'].forEach(sk=>{
+    const v=S.skills[sk];
+    const el=document.getElementById('val-'+sk);
+    const bar=document.getElementById('bar-'+sk);
+    const sb=document.getElementById('sb-'+sk);
+    const csb=document.getElementById('chsb-'+sk);
+    if(el) el.textContent=v;
+    if(bar) bar.style.width=Math.min(100,(v/MAX)*100)+'%';
+    if(sb) sb.textContent=v;
+    if(csb) csb.textContent=v;
+  });
+
+  // Progress dots
+  const pr=document.getElementById('progress-row');
+  if(pr){
+    pr.innerHTML='';
+    for(let i=0;i<S.maxRounds;i++){
+      const d=document.createElement('div');
+      d.className='prog-dot';
+      if(i<S.history.length) d.classList.add(S.history[i]?'win':'lose');
+      else if(i===S.round) d.classList.add('cur');
+      pr.appendChild(d);
+    }
+  }
+}
+
+// ═══════════════════════════════════════
+// DIFFICULTY SCALING
+// Challenge requires scale up as rounds progress
+// Rounds 1-3: single req, low
+// Rounds 4-6: single req, medium
+// Rounds 7-8: single or dual req, medium-high
+// Rounds 9-10: dual req, high
+// We shuffle deck but reorder so harder cards come later
+// ═══════════════════════════════════════
+function buildHazardDeck() {
+  // Split cards by tier
+  const t1 = shuffle(CHALLENGES.filter(c=>c.tier===1));
+  const t2 = shuffle(CHALLENGES.filter(c=>c.tier===2));
+  const t3 = shuffle(CHALLENGES.filter(c=>c.tier===3));
+
+  // Pick 3 from each tier (10 total, tier 1 may have extras — just take first 3)
+  const picked1 = t1.slice(0,3);
+  const picked2 = t2.slice(0,4);
+  const picked3 = t3.slice(0,3);
+
+  // Apply scaled requirement overrides per tier
+  // Tier 1: single skill, need 2-3
+  // Tier 2: single or dual skill, need 3-5
+  // Tier 3: dual skill enforced, need 4-6 each
+  function scaleCard(card, tier) {
+    const c = JSON.parse(JSON.stringify(card)); // deep clone — never mutate source data
+    const variance = Math.random() < 0.5 ? 0 : 1; // +0 or +1 variance
+
+    if(tier===1) {
+      // Single skill only, cap need at 3
+      c.reqs = [{ skill: c.reqs[0].skill, need: Math.min(3, c.reqs[0].need) + (variance===1 && c.reqs[0].need<3 ? 1 : 0) }];
+    }
+
+    if(tier===2) {
+      // Dual skill enforced, need 4-5 each
+      const skillPool = ['science','engineering','resources'];
+      const existing = c.reqs[0].skill;
+      if(c.reqs.length===1) {
+        const second = skillPool.filter(s=>s!==existing)[Math.floor(Math.random()*2)];
+        c.reqs = [
+          { skill: existing, need: 4 + variance },
+          { skill: second,   need: 3 + variance }
+        ];
+      } else {
+        c.reqs = c.reqs.map(r=>({ skill: r.skill, need: Math.max(4, r.need) + variance }));
+      }
+    }
+
+    if(tier===3) {
+      // Always dual skill, brutal — need 6-7 each. Moon is not a market.
+      const skillPool = ['science','engineering','resources'];
+      const existing = c.reqs[0].skill;
+      if(c.reqs.length===1) {
+        const second = skillPool.filter(s=>s!==existing)[Math.floor(Math.random()*2)];
+        c.reqs = [
+          { skill: existing, need: 6 + variance },
+          { skill: second,   need: 5 + variance }
+        ];
+      } else {
+        c.reqs = c.reqs.map(r=>({ skill: r.skill, need: Math.max(6, r.need) + variance }));
+      }
+    }
+
+    return c;
+  }
+
+  const scaled1 = picked1.map(c=>scaleCard(c,1));
+  const scaled2 = picked2.map(c=>scaleCard(c,2));
+  const scaled3 = picked3.map(c=>scaleCard(c,3));
+
+  // Deck is popped from the end, so order is: tier3 at bottom (index 0), tier1 at top (last index)
+  // Reverse so tier1 gets drawn first
+  return [...scaled3, ...scaled2, ...scaled1];
+}
+
+// ═══════════════════════════════════════
+// ALLOCATION
+// ═══════════════════════════════════════
+function adj(skill, delta) {
+  const cur=S.skills[skill], pts=S.allocPoints;
+  if(delta>0 && pts<=0) return;
+  if(delta<0 && cur<=1) return;
+  S.skills[skill]+=delta;
+  S.allocPoints-=delta;
+  document.getElementById('av-'+skill).textContent=S.skills[skill];
+  document.getElementById('points-left').textContent=S.allocPoints;
+  document.getElementById('launch-btn').disabled = S.allocPoints!==0;
+}
+
+// ═══════════════════════════════════════
+// GO TO REDRAW
+// ═══════════════════════════════════════
+function goToRedraw() {
+  // Deal 6 random resource cards — perm cards excluded from starting hand
+  const pool = shuffle(RESOURCES.filter(r=>r.perm!==true));
+  S.hand = pool.slice(0,6);
+  S.redrawUsed = false;
+  renderRedrawScreen();
+  showScreen('screen-redraw');
+}
+
+function renderRedrawScreen() {
+  const grid=document.getElementById('hand-preview-grid');
+  const marked = S._redrawMarked || [];
+  grid.innerHTML='';
+  S.hand.forEach(card=>{
+    const isMarked = marked.includes(card.id);
+    const div=document.createElement('div');
+    div.className='preview-card'+(isMarked?' marked':'');
+    div.onclick=()=>toggleRedrawMark(card.id);
+    div.innerHTML=`
+      <div class="preview-emoji">${card.emoji}</div>
+      <div class="preview-name">${card.name}</div>
+      <div class="preview-boost ${cardBoostClass(card)}">${cardBoostLabel(card)}</div>
+    `;
+    grid.appendChild(div);
+  });
+  const count=(S._redrawMarked||[]).length;
+  document.getElementById('redraw-marked-count').textContent=count;
+  document.getElementById('redraw-btn').disabled = count===0;
+}
+
+function toggleRedrawMark(id) {
+  if(!S._redrawMarked) S._redrawMarked=[];
+  const idx=S._redrawMarked.indexOf(id);
+  if(idx>=0){
+    S._redrawMarked.splice(idx,1);
+  } else {
+    if(S._redrawMarked.length>=3) return;
+    S._redrawMarked.push(id);
+  }
+  renderRedrawScreen();
+}
+
+function doRedraw() {
+  if(S.redrawUsed) return;
+  const marked=S._redrawMarked||[];
+  if(marked.length===0) return;
+  // Remove marked cards
+  S.hand=S.hand.filter(c=>!marked.includes(c.id));
+  // Get IDs already in hand
+  const inHand=S.hand.map(c=>c.id);
+  // Pool of fresh cards (not already in hand, not already marked-removed since removed)
+  const usedIds=[...inHand,...marked];
+  const available=shuffle(RESOURCES.filter(c=>!inHand.includes(c.id) && c.perm!==true));
+  const newCards=available.slice(0,marked.length);
+  S.hand=[...S.hand,...newCards];
+  S.redrawUsed=true;
+  S._redrawMarked=[];
+  document.getElementById('redraw-btn').disabled=true;
+  renderRedrawScreen();
+  // Update narrator
+  document.getElementById('redraw-narrator').textContent=`Redrawn. This is your final hand — you used your one redraw. Whatever fate dealt you, make it work. LUNA-7 has opinions about your choices but is keeping them professional.`;
+}
+
+function confirmHand() {
+  S._redrawMarked=[];
+  // Build decks
+  S.hazardDeck = buildHazardDeck();
+  S.resourceDeck = shuffle(RESOURCES.filter(r=>!S.hand.some(h=>h.id===r.id)));
+  S.phase='idle';
+  showScreen('screen-game');
+  document.getElementById('hand-tray').style.display='block';
+  renderHandTray();
+  updateHUD();
+  setNarrator(`LUNA-7 online. ${S.hand.length} resource cards in hand. ${S.hazardDeck.length} hazards await. Tap the red deck to begin. Good luck. You will need it.`);
+}
+
+// ═══════════════════════════════════════
+// HAND TRAY
+// ═══════════════════════════════════════
+function renderHandTray() {
+  const tray=document.getElementById('hand-tray-inner');
+  tray.innerHTML='';
+  S.hand.forEach((card,i)=>{
+    const isPerm=card.perm===true;
+    const slot=document.createElement('div');
+    slot.className='hand-card-slot';
+    slot.id='hand-slot-'+card.id;
+    slot.style.zIndex=i+1;
+    slot.innerHTML=`
+      <div class="hand-card-mini resource-card ${isPerm?'perm-card':''}">
+        <div class="hand-card-mini-bar ${isPerm?'perm-bar':card.isRedraw?'redraw-bar':card.boostSkill}"></div>
+        <div class="hand-card-mini-inner">
+          <div class="hand-card-mini-emoji">${card.emoji}</div>
+          <div class="hand-card-mini-name">${card.name}</div>
+          <div class="hand-card-mini-boost ${isPerm?'perm':card.isRedraw?'redraw':card.boostSkill}">${isPerm?'🔒 PERM':card.isRedraw?'SPECIAL':'+'+card.boostAmount+' '+card.boostSkill.toUpperCase()}</div>
+        </div>
+      </div>
+    `;
+    slot.addEventListener('click', ()=>expandHandCard(card.id));
+    tray.appendChild(slot);
+  });
+}
+
+function expandHandCard(cardId) {
+  if(S.expandedCardId===cardId){ collapseExpandedCard(); return; }
+  S.expandedCardId=cardId;
+  const card=S.hand.find(c=>c.id===cardId);
+  if(!card) return;
+  const overlay=document.getElementById('expanded-overlay');
+  const el=document.getElementById('expanded-card-el');
+
+  const canPlay = S.phase==='card-drawn' && !S.luckShotActive;
+  const isPerm  = card.perm===true;
+  const isRedraw= card.isRedraw===true;
+
+  let topClass = isPerm ? 'perm' : isRedraw ? 'redraw' : card.boostSkill;
+
+  let boostLine='';
+  if(isPerm){
+    boostLine=`
+      <div class="perm-pill">🔒 PERMANENT UPGRADE</div>
+      <div class="exp-boost-badge perm">+${card.boostAmount} ${card.boostSkill.toUpperCase()} — BASE STAT FOREVER</div>
+    `;
+  } else if(isRedraw){
+    boostLine=`<div class="exp-boost-badge redraw">+${card.boostAmount} ${card.boostSkill.toUpperCase()} (this challenge only) or REDRAW up to 3 cards</div>`;
+  } else {
+    boostLine=`
+      <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:4px;text-align:center;letter-spacing:.1em">⚡ TEMP — this challenge only</div>
+      <div class="exp-boost-badge ${card.boostSkill}">+${card.boostAmount} ${card.boostSkill.toUpperCase()}</div>
+    `;
+  }
+
+  let playBtn='';
+  if(canPlay){
+    if(isPerm){
+      playBtn=`<button class="btn btn-amber" onclick="playCardAsBoost('${card.id}')" style="flex:1">🔒 ACTIVATE PERMANENT</button>`;
+    } else if(isRedraw){
+      playBtn=`
+        <button class="btn btn-success" onclick="playCardAsBoost('${card.id}')" style="flex:1;font-size:12px">⚡ USE BOOST</button>
+        <button class="btn btn-amber" onclick="playCardAsRedraw('${card.id}')" style="flex:1;font-size:12px">🔄 REDRAW</button>
+      `;
+    } else {
+      playBtn=`<button class="btn btn-success" onclick="playCardAsBoost('${card.id}')" style="flex:1">⚡ PLAY (TEMP BOOST)</button>`;
+    }
+  } else if(S.phase!=='card-drawn'){
+    playBtn=`<div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted);text-align:center;padding:6px">${isPerm?'Draw a challenge card to activate':'Draw a challenge card first'}</div>`;
+  }
+
+  el.innerHTML=`
+    <div class="exp-card-top ${topClass}"></div>
+    <div class="exp-card-body">
+      <div class="exp-card-header">
+        <div class="exp-card-emoji">${card.emoji}</div>
+        <div class="exp-card-info">
+          <div class="exp-card-name">${card.name}</div>
+          <div class="exp-card-type">${isPerm?'🔒 PERMANENT UPGRADE':isRedraw?'SPECIAL CARD':'⚡ TEMP RESOURCE · '+card.boostSkill.toUpperCase()}</div>
+        </div>
+      </div>
+      <div class="exp-card-desc">${card.desc}</div>
+      ${boostLine}
+      <div class="exp-card-actions">${playBtn}<button class="btn btn-ghost" onclick="collapseExpandedCard()" style="min-width:80px;font-size:12px">✕ CLOSE</button></div>
+    </div>
+  `;
+  overlay.classList.add('show');
+}
+
+function collapseExpandedCard(e) {
+  if(e && e.target!==document.getElementById('expanded-overlay')) return;
+  S.expandedCardId=null;
+  document.getElementById('expanded-overlay').classList.remove('show');
+  // If challenge modal is open, keep focus there
+  if(S.phase==='card-drawn' && S.currentCard) {
+    // Modal stays open — no action needed, it's already visible beneath
+  }
+}
+
+// ═══════════════════════════════════════
+// PLAY CARD
+// ═══════════════════════════════════════
+function playCardAsBoost(cardId) {
+  const card=S.hand.find(c=>c.id===cardId);
+  if(!card) return;
+  collapseExpandedCard();
+
+  if(card.perm===true){
+    // PERMANENT — apply to base stat forever, remove from hand, done
+    S.skills[card.boostSkill]+=card.boostAmount;
+    S.cardsPlayed++;
+    S.resourceChallenges++;
+    S.hand=S.hand.filter(c=>c.id!==cardId);
+    renderHandTray();
+    updateHUD();
+    setNarrator(`🔒 PERMANENT: ${card.narratorLine}`);
+    if(S.currentCard) showChallengeModal(S.currentCard, true);
+  } else {
+    // TEMP — apply boost now, track for removal after resolution
+    S.skills[card.boostSkill]+=card.boostAmount;
+    S.cardsPlayed++;
+    S.resourceChallenges++;
+    S.boostedThisTurn.push({ id:cardId, skill:card.boostSkill, amount:card.boostAmount });
+    // Remove from hand immediately — card is consumed regardless of outcome
+    S.hand=S.hand.filter(c=>c.id!==cardId);
+    renderHandTray();
+    updateHUD();
+    setNarrator(`⚡ TEMP boost: ${card.narratorLine}`);
+    if(S.currentCard) showChallengeModal(S.currentCard, true);
+  }
+}
+
+function playCardAsRedraw(cardId) {
+  // Use special card as a redraw — don't apply boost
+  const card=S.hand.find(c=>c.id===cardId);
+  if(!card) return;
+  collapseExpandedCard();
+  S.hand=S.hand.filter(c=>c.id!==cardId);
+  S.cardsPlayed++;
+  // Open redraw interface inline
+  openMidGameRedraw();
+}
+
+function openMidGameRedraw() {
+  // Show a modal-like panel for mid-game redraw
+  const backdrop=document.getElementById('result-backdrop');
+  const inner=document.getElementById('result-modal-inner');
+  S._midRedrawMarked=[];
+  renderMidGameRedrawModal();
+  backdrop.classList.add('show');
+}
+
+function renderMidGameRedrawModal() {
+  const inner=document.getElementById('result-modal-inner');
+  const marked=S._midRedrawMarked||[];
+  const cardEls=S.hand.map(card=>{
+    const isMarked=marked.includes(card.id);
+    return `<div class="preview-card${isMarked?' marked':''}" onclick="toggleMidRedrawMark('${card.id}')" style="cursor:pointer">
+      <div class="preview-emoji">${card.emoji}</div>
+      <div class="preview-name">${card.name}</div>
+      <div class="preview-boost ${cardBoostClass(card)}">${cardBoostLabel(card)}</div>
+    </div>`;
+  }).join('');
+  inner.innerHTML=`
+    <div class="result-modal win" style="max-width:480px;text-align:left">
+      <span class="result-icon">🔄</span>
+      <div class="result-title win" style="font-size:18px">EMERGENCY RESUPPLY</div>
+      <div class="result-flavor">Mark up to 3 cards to discard and redraw. This is your one shot at reshuffling fate.</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px;font-family:'Share Tech Mono',monospace">${marked.length}/3 marked for discard</div>
+      <div class="hand-preview-grid" style="margin-bottom:14px">${cardEls}</div>
+      <div class="result-actions">
+        <button class="btn btn-danger" onclick="confirmMidRedraw()" ${marked.length===0?'disabled':''}>🔄 REDRAW MARKED</button>
+        <button class="btn btn-ghost" onclick="closeMidRedraw()">✕ CANCEL</button>
+      </div>
+    </div>
+  `;
+}
+
+function toggleMidRedrawMark(id) {
+  if(!S._midRedrawMarked) S._midRedrawMarked=[];
+  const idx=S._midRedrawMarked.indexOf(id);
+  if(idx>=0){ S._midRedrawMarked.splice(idx,1); }
+  else { if(S._midRedrawMarked.length>=3) return; S._midRedrawMarked.push(id); }
+  renderMidGameRedrawModal();
+}
+
+function confirmMidRedraw() {
+  const marked=S._midRedrawMarked||[];
+  S.hand=S.hand.filter(c=>!marked.includes(c.id));
+  const inHand=S.hand.map(c=>c.id);
+  const available=shuffle(RESOURCES.filter(r=>!inHand.includes(r.id) && !S.resourceDeck.find(d=>d.id===r.id)));
+  const newCards=available.slice(0,marked.length);
+  S.hand=[...S.hand,...newCards];
+  S._midRedrawMarked=[];
+  closeMidRedraw();
+  renderHandTray();
+  updateHUD();
+  setNarrator("Hand reshuffled. LUNA-7 is choosing not to comment on what you threw away.");
+  if(S.currentCard) showChallengeModal(S.currentCard, true);
+}
+
+function closeMidRedraw() {
+  document.getElementById('result-backdrop').classList.remove('show');
+  S._midRedrawMarked=[];
+}
+
+// ═══════════════════════════════════════
+// DRAW HAZARD
+// ═══════════════════════════════════════
+function drawHazardCard() {
+  if(S.phase!=='idle') return;
+  if(S.hazardDeck.length===0){ triggerVictory(); return; }
+
+  const card=S.hazardDeck.pop();
+  S.currentCard=card;
+  S.round++;
+  S.phase='card-drawn';
+  S.boostedThisTurn=[];
+  updateHUD();
+
+  // Show face-down card in played zone, then flip
+  const zone=document.getElementById('played-card-zone');
+  document.getElementById('played-label').textContent='ACTIVE CHALLENGE';
+  zone.innerHTML=`
+    <div class="game-card-wrap card-deal">
+      <div class="game-card" id="active-game-card">
+        <div class="game-card-back hazard">☠️</div>
+        <div class="game-card-face hazard">
+          <div class="card-top-bar hazard"></div>
+          <div class="card-inner">
+            <span class="card-type-badge badge-hazard">HAZARD</span>
+            <div class="card-emoji-big">${card.emoji}</div>
+            <div class="card-name-text">${card.name}</div>
+            <div class="card-flavor-text">${card.flavor}</div>
+            <div class="card-reqs">
+              ${card.reqs.map(r=>`<div class="card-req-row">
+                <div class="req-name ${r.skill}">${r.skill.toUpperCase()}</div>
+                <div class="req-val" style="color:var(--red)">${r.need}</div>
+              </div>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Flip after brief delay
+  setTimeout(()=>{
+    const gc=document.getElementById('active-game-card');
+    if(gc) gc.classList.add('flipped');
+    setTimeout(()=>{
+      setNarrator(rnd(NARRATOR_DRAW));
+      showChallengeModal(card, false);
+    }, 400);
+  }, 300);
+}
+
+// ═══════════════════════════════════════
+// CHALLENGE MODAL
+// ═══════════════════════════════════════
+function showChallengeModal(card, keepOpen=false) {
+  const backdrop=document.getElementById('challenge-modal-backdrop');
+  const body=document.getElementById('challenge-modal-body');
+
+  const effectiveSkills={...S.skills};
+  const played=S.boostedThisTurn||[];
+
+  const reqRows=card.reqs.map(r=>{
+    const have=effectiveSkills[r.skill];
+    const ok=have>=r.need;
+    // Show base + boost breakdown if boosted
+    const boost=played.filter(b=>b.skill===r.skill).reduce((s,b)=>s+b.amount,0);
+    const haveLabel = boost>0
+      ? `${have-boost} <span style="color:var(--green)">+${boost}</span> = <strong style="color:var(--green)">${have}</strong>`
+      : `${have}`;
+    return `<div class="ch-req-row">
+      <div class="ch-req-left">
+        <div class="ch-req-skill ${r.skill}">${r.skill.toUpperCase()}</div>
+        <div class="ch-req-have">You have: ${haveLabel}</div>
+      </div>
+      <div class="ch-req-nums">
+        <div class="ch-req-need ${ok?'ok':'low'}">${r.need}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const allMet=card.reqs.every(r=>effectiveSkills[r.skill]>=r.need);
+  const hasLuck=S.skills.luck>0;
+  const winPct=getLuckWindowPct(S.skills.luck);
+
+  // Played cards strip
+  const playedChips = played.length > 0
+    ? played.map(b=>{
+        const c=RESOURCES.find(r=>r.id===b.id)||{emoji:'⚡',name:b.skill,perm:false};
+        return `<div class="ch-played-chip ${c.perm?'perm-chip':''}">${c.emoji} +${b.amount} ${b.skill.toUpperCase()}</div>`;
+      }).join('')
+    : `<span style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)">No cards played yet — tap a card below</span>`;
+
+  body.innerHTML=`
+    <div class="ch-header">
+      <div class="ch-emoji">${card.emoji}</div>
+      <div class="ch-info">
+        <div class="ch-name">${card.name}</div>
+        <div class="ch-round">ROUND ${S.round} / ${S.maxRounds}</div>
+      </div>
+    </div>
+    <div class="ch-flavor">${card.flavor}</div>
+
+    <div class="ch-reqs">${reqRows}</div>
+
+    <div style="font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--muted);margin-bottom:6px">CARDS PLAYED THIS TURN</div>
+    <div class="ch-played-strip">${playedChips}</div>
+
+    <div class="ch-hand-hint">👇 TAP A CARD IN YOUR HAND BELOW TO PLAY IT</div>
+
+    <div class="ch-actions">
+      <button class="btn ${allMet?'btn-success':'btn-shoot-moon'}" onclick="closeChallModal();${allMet?'resolveChallenge()':'shootTheMoon()'}" style="width:100%">
+        ${allMet?'✅ ATTEMPT CHALLENGE':'🌕 HAIL MARY'}
+      </button>
+      ${!allMet && hasLuck ? `
+        <button class="btn btn-luck" onclick="closeChallModal();openLuckShot()" style="width:100%">
+          🎯 LUCK SHOT · ${winPct}% window · Luck ${S.skills.luck}
+        </button>
+      ` : !allMet && !hasLuck ? `
+        <div style="text-align:center;font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted);padding:8px;border:1px dashed var(--rim);border-radius:4px">🎲 LUCK 0 — no shot available</div>
+      ` : ''}
+    </div>
+  `;
+
+  backdrop.classList.add('show');
+}
+
+function closeChallModal() {
+  document.getElementById('challenge-modal-backdrop').classList.remove('show');
+}
+
+// ═══════════════════════════════════════
+// RESOLVE CHALLENGE
+// ═══════════════════════════════════════
+function shootTheMoon() {
+  const card=S.currentCard;
+  S.phase='resolving';
+
+  // 5% chance — pure chaos, no skill check
+  const miracle = Math.random() < 0.05;
+
+  if(miracle){
+    S.miracleWins++;
+    S.skillChallenges++;
+    setNarrator("I cannot legally endorse this. And yet — against every known law of physics, probability, and good judgment — it worked. LUNA-7 is filing this under 'unexplained phenomena.' Do not repeat this.");
+  } else {
+    setNarrator("I cannot legally endorse this. Attempting anyway. ...Yeah. No. That did not work. LUNA-7 is not surprised. LUNA-7 is logging this as 'predictable.'");
+  }
+
+  // Not a nat 1 — they made a deliberate choice
+  finishResolution(card, miracle, false, false, true);
+}
+
+function resolveChallenge() {
+  const card=S.currentCard;
+  const allMet=card.reqs.every(r=>S.skills[r.skill]>=r.need);
+
+  // Nat 1: no boosts played at all and failing on base stats of 1
+  const isNat1 = !allMet && S.boostedThisTurn.length===0 &&
+    card.reqs.every(r=>S.skills[r.skill]<=1);
+
+  S.phase='resolving';
+
+  if(allMet){
+    S.skillChallenges++;
+    const dominant=card.reqs.reduce((a,b)=>a.need>b.need?a:b).skill;
+    S.dominantSkillUsed=dominant;
+  }
+
+  finishResolution(card, allMet, false, isNat1);
+}
+
+function finishResolution(card, passed, isLucky, isNat1=false, isShootMoon=false) {
+  // Roll back ALL temp boosts — they only lasted for this challenge
+  S.boostedThisTurn.forEach(b=>{
+    S.skills[b.skill]=Math.max(1, S.skills[b.skill]-b.amount);
+  });
+  S.boostedThisTurn=[];
+
+  S.history.push(passed);
+  if(passed){
+    S.score += card.reqs.reduce((s,r)=>s+r.need,0)*10;
+  } else {
+    S.lives--;
+    if(isNat1) S.nat1Count++;
+  }
+  updateHUD();
+
+  S.pendingResult={card, passed, isLucky, isNat1, isShootMoon};
+  S.phase='awaiting-resource';
+
+  showResultModal(card, passed, isLucky, isNat1, isShootMoon);
+}
+
+function showResultModal(card, passed, isLucky, isNat1, isShootMoon=false) {
+  const backdrop=document.getElementById('result-backdrop');
+  const inner=document.getElementById('result-modal-inner');
+
+  const noLives=S.lives<=0;
+  const missionOver=S.round>=S.maxRounds||S.hazardDeck.length===0;
+
+  // Special miracle win modal
+  if(isShootMoon && passed){
+    inner.innerHTML=`
+      <div class="result-modal win" style="border-color:rgba(200,180,255,.5);box-shadow:0 0 60px rgba(200,180,255,.2),0 20px 60px rgba(0,0,0,.6)">
+        <span class="result-icon">🌕</span>
+        <div class="result-title win" style="color:#c8b4ff;text-shadow:0 0 20px rgba(200,180,255,.6)">MIRACLE. ACTUAL MIRACLE.</div>
+        <div class="result-flavor">Against every known law of physics, probability, and good judgment — it worked. The Moon is as surprised as you are. LUNA-7 has no explanation and is choosing not to look for one.</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted);text-align:center;margin-bottom:14px;letter-spacing:.1em">5% CHANCE · YOU HIT IT · DO NOT PRESS YOUR LUCK</div>
+        <div class="result-actions">
+          ${missionOver
+            ? `<button class="btn btn-primary" onclick="closeResultBack();triggerVictory()">🏆 FINAL RESULTS</button>`
+            : `<button class="btn btn-primary" onclick="handleAfterResult()">▶️ DRAW RESOURCE CARD</button>`
+          }
+        </div>
+      </div>
+    `;
+    backdrop.classList.add('show');
+    return;
+  }
+
+  if(isNat1 && !passed){
+    inner.innerHTML=`
+      <div class="nat1-modal">
+        <span style="font-size:60px;display:block;margin-bottom:10px">🎲</span>
+        <div class="nat1-title">NATURAL 1</div>
+        <div class="nat1-sub">A CRITICAL CATASTROPHIC FAILURE</div>
+        <div class="nat1-text">${card.nat1}</div>
+        ${noLives?'<div style="font-family:Orbitron,sans-serif;font-size:14px;color:var(--red);margin-bottom:14px;letter-spacing:.1em">⚠️ NO LIVES REMAINING</div>':''}
+        <div class="result-actions">
+          ${noLives
+            ? `<button class="btn btn-danger" onclick="closeResultBack();triggerDefeat()">💀 FINAL RESULTS</button>`
+            : missionOver
+              ? `<button class="btn btn-primary" onclick="closeResultBack();triggerVictory()">🏆 FINAL RESULTS</button>`
+              : `<button class="btn btn-primary" onclick="handleAfterResult()">▶️ DRAW RESOURCE & CONTINUE</button>`
+          }
+        </div>
+      </div>
+    `;
+  } else {
+    const flavor = passed ? card.passText : card.failText;
+    inner.innerHTML=`
+      <div class="result-modal ${passed?'win':'lose'}">
+        <span class="result-icon">${isLucky?'🎲':passed?'✅':'💥'}</span>
+        <div class="result-title ${passed?'win':'lose'}">${isLucky&&passed?'LUCKY BREAK!':passed?'CHALLENGE CLEARED':'CHALLENGE FAILED'}</div>
+        <div class="result-flavor">${flavor}</div>
+        ${noLives?'<div style="font-family:Orbitron,sans-serif;font-size:14px;color:var(--red);margin-bottom:14px;letter-spacing:.08em">⚠️ NO LIVES REMAINING</div>':''}
+        <div class="result-actions">
+          ${noLives
+            ? `<button class="btn btn-danger" onclick="closeResultBack();triggerDefeat()">💀 FINAL RESULTS</button>`
+            : missionOver
+              ? `<button class="btn btn-primary" onclick="closeResultBack();triggerVictory()">🏆 FINAL RESULTS</button>`
+              : `<button class="btn btn-primary" onclick="handleAfterResult()">▶️ DRAW RESOURCE CARD</button>`
+          }
+        </div>
+      </div>
+    `;
+  }
+  backdrop.classList.add('show');
+}
+
+function closeResultBack() {
+  document.getElementById('result-backdrop').classList.remove('show');
+}
+
+// ═══════════════════════════════════════
+// AFTER RESULT — draw resource card
+// ═══════════════════════════════════════
+function handleAfterResult() {
+  closeResultBack();
+  drawResourceCard();
+}
+
+function drawResourceCard() {
+  if(S.resourceDeck.length===0){
+    // No cards left
+    setNarrator("The resource deck is empty. LUNA-7 has nothing to offer. The Moon has nothing to offer. You're on your own.");
+    startNextRound();
+    return;
+  }
+
+  const card=S.resourceDeck.pop();
+  updateHUD();
+
+  // Animate card appearing from resource deck into hand
+  const zone=document.getElementById('played-card-zone');
+  document.getElementById('played-label').textContent='RESOURCE DRAWN';
+
+  // Show resource card face down then flip
+  const tempWrap=document.createElement('div');
+  tempWrap.style.cssText='position:fixed;right:20px;bottom:130px;z-index:150;pointer-events:none;';
+  tempWrap.innerHTML=`
+    <div class="game-card-wrap fly-in">
+      <div class="game-card flipped" style="width:var(--card-w);height:var(--card-h);">
+        <div class="game-card-back resource">⚡</div>
+        <div class="game-card-face resource">
+          <div class="card-top-bar resource"></div>
+          <div class="card-inner">
+            <span class="card-type-badge badge-resource">RESOURCE</span>
+            <div class="card-emoji-big">${card.emoji}</div>
+            <div class="card-name-text">${card.name}</div>
+            <div class="card-flavor-text">${card.desc}</div>
+            <div class="card-boost-badge ${card.perm?'engineering':card.isRedraw?'luck':card.boostSkill}">
+              ${card.perm?'🔒 PERMANENT: +'+card.boostAmount+' '+card.boostSkill.toUpperCase():card.isRedraw?'SPECIAL: BOOST or REDRAW':'+'+card.boostAmount+' '+card.boostSkill.toUpperCase()}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(tempWrap);
+
+  setNarrator(`Drew: ${card.name}. ${card.narratorLine}`);
+
+  setTimeout(()=>{
+    S.hand.push(card);
+    renderHandTray();
+    updateHUD();
+    tempWrap.remove();
+    // Hand limit check — if over 6 must discard before next round
+    if(S.hand.length > 6) {
+      showDiscardPrompt();
+    } else {
+      startNextRound();
+    }
+  }, 1800);
+}
+
+// ═══════════════════════════════════════
+// DISCARD PROMPT — hand limit of 6
+// ═══════════════════════════════════════
+function showDiscardPrompt() {
+  S.phase = 'discard';
+  const backdrop = document.getElementById('result-backdrop');
+  const inner    = document.getElementById('result-modal-inner');
+  S._discardSelected = null;
+  renderDiscardModal();
+  backdrop.classList.add('show');
+  setNarrator("Hand full. Six cards maximum, Colonist. The Moon doesn't do unlimited inventory. Pick one to lose.");
+}
+
+function renderDiscardModal() {
+  const inner = document.getElementById('result-modal-inner');
+  const sel   = S._discardSelected;
+
+  const cardEls = S.hand.map(card => {
+    const isSel = sel===card.id;
+    return `<div class="discard-card-option${isSel?' selected':''}"
+      onclick="selectDiscard('${card.id}')">
+      <div style="font-size:22px;margin-bottom:4px">${card.emoji}</div>
+      <div style="font-family:'Orbitron',sans-serif;font-size:8px;font-weight:700;color:var(--text);line-height:1.3;margin-bottom:4px">${card.name}</div>
+      <div class="preview-boost ${cardBoostClass(card)}" style="font-size:9px">${cardBoostLabel(card)}</div>
+      ${isSel?'<div style="font-size:11px;color:var(--red);font-weight:700;margin-top:4px">DISCARD</div>':''}
+    </div>`;
+  }).join('');
+
+  inner.innerHTML = `
+    <div class="discard-modal">
+      <div style="padding:24px 24px 0">
+        <div style="font-size:36px;text-align:center;margin-bottom:8px">🗑️</div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:18px;font-weight:900;color:var(--amber);text-align:center;letter-spacing:.08em;margin-bottom:6px">HAND FULL</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted);text-align:center;margin-bottom:4px">7 CARDS · MAX 6 · SELECT ONE TO DISCARD</div>
+        <div style="font-size:13px;color:var(--muted);font-style:italic;text-align:center;margin-bottom:14px">Choose carefully. Discarded cards are gone forever.</div>
+        <div class="discard-card-grid">${cardEls}</div>
+      </div>
+      <div style="padding:0 24px 20px">
+        <button class="btn btn-danger" onclick="confirmDiscard()" ${!sel?'disabled':''} style="width:100%">
+          🗑️ DISCARD SELECTED CARD
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function selectDiscard(cardId) {
+  S._discardSelected = cardId;
+  renderDiscardModal();
+}
+
+function confirmDiscard() {
+  const cardId = S._discardSelected;
+  if(!cardId) return;
+  S.hand = S.hand.filter(c=>c.id!==cardId);
+  S._discardSelected = null;
+  document.getElementById('result-backdrop').classList.remove('show');
+  renderHandTray();
+  updateHUD();
+  setNarrator("Card discarded. Hand back to 6. The Moon acknowledges your sacrifice. Grudgingly.");
+  startNextRound();
+}
+
+function startNextRound() {
+  S.phase='idle';
+  S.currentCard=null;
+  S.boostedThisTurn=[];
+  updateHUD();
+  const missionOver=S.round>=S.maxRounds||S.hazardDeck.length===0;
+  if(missionOver) return;
+
+  // Fire tier transition popup AFTER round 3 and AFTER round 7
+  if(S.round===3) {
+    setTimeout(()=>showTierTransition(2), 400);
+  } else if(S.round===7) {
+    setTimeout(()=>showTierTransition(3), 400);
+  } else {
+    setNarrator(`Round ${S.round} complete. ${S.hazardDeck.length} hazards remain. Tap the red deck when ready.`);
+  }
+}
+
+// ═══════════════════════════════════════
+// TIER TRANSITION POPUPS
+// ═══════════════════════════════════════
+const TIER_MESSAGES = {
+  2: {
+    icon: '👁️',
+    label: 'LUNA-7 PRIORITY TRANSMISSION',
+    quote: `...did you hear that? I could've sworn someone just said <em>"In space, no one can hear you scream."</em> Weird. It was probably nothing. The walls are probably not closing in. The Moon is probably not watching you specifically. Anyway. The next few cards are definitely fine. Probably fine. Draw when ready.`
+  },
+  3: {
+    icon: '💀',
+    label: 'LUNA-7 CLASSIFIED TRANSMISSION',
+    quote: `Houston, we have a... you know what, never mind. Houston doesn't need to know about this one. What happens on the Moon stays on the Moon. Just know that <em>"to infinity and beyond"</em> was a suggestion, not a survival guarantee. The final stretch begins now. LUNA-7 recommends not looking at the requirement numbers too hard. Just draw the card. It'll be fine. <em>It won't be fine.</em>`
+  }
+};
+
+function showTierTransition(tier) {
+  const msg = TIER_MESSAGES[tier];
+  document.getElementById('tier-icon').textContent  = msg.icon;
+  document.getElementById('tier-label').textContent = msg.label;
+  document.getElementById('tier-quote').innerHTML   = msg.quote;
+  document.getElementById('tier-transition-backdrop').classList.add('show');
+}
+
+function closeTierTransition() {
+  document.getElementById('tier-transition-backdrop').classList.remove('show');
+  setNarrator(`Round ${S.round} complete. ${S.hazardDeck.length} hazards remain. Tap the red deck when ready.`);
+}
+
+// ═══════════════════════════════════════
+// LUCK SHOT
+// ═══════════════════════════════════════
+function getLuckWindowPct(luckStat) {
+  return Math.round(8+(luckStat-1)*(32/5));
+}
+
+function openLuckShot() {
+  S.luckShotActive=true;
+  const wrap=document.getElementById('luck-shot-wrap');
+  wrap.classList.add('show');
+
+  const winPct=getLuckWindowPct(S.skills.luck);
+  const maxStart=100-winPct;
+  const winStart=Math.random()*maxStart;
+  S.luckWinStart=winStart;
+  S.luckWinEnd=winStart+winPct;
+
+  const winZone=document.getElementById('luck-win-zone');
+  winZone.style.left=winStart+'%';
+  winZone.style.width=winPct+'%';
+
+  document.getElementById('luck-shot-sub').textContent=
+    `LUCK ${S.skills.luck} → ${winPct}% window · Window shrinks · Needle speeds up each pass!`;
+  document.getElementById('luck-shot-info').textContent='Watch the needle · press SHOOT to stop it';
+  document.getElementById('shoot-btn').style.display='';
+
+  const needle=document.getElementById('luck-needle');
+  needle.style.background='white';
+  needle.style.boxShadow='0 0 12px rgba(255,255,255,.9)';
+  needle.style.width='5px';
+
+  // Option E state
+  let pos=0, dir=1;
+  let passCount=0;          // how many times needle has bounced
+  let speed=0.45;           // starts slow
+  const SPEED_INC=0.18;     // gets faster each pass
+  const MAX_SPEED=1.8;      // cap so it doesn't become impossible
+  const SHRINK_PER_PASS=0.35; // win zone shrinks by this factor each pass (multiplicative)
+  const MIN_WIN_PCT=3;      // floor so it never goes to zero
+
+  // Store current win zone pct so we can shrink it
+  let currentWinPct=winPct;
+
+  function shrinkWinZone() {
+    // Shrink multiplicatively, floor at MIN_WIN_PCT
+    currentWinPct=Math.max(MIN_WIN_PCT, currentWinPct*(1-SHRINK_PER_PASS));
+    // Reposition win zone randomly within bar
+    const newMaxStart=100-currentWinPct;
+    const newStart=Math.random()*newMaxStart;
+    S.luckWinStart=newStart;
+    S.luckWinEnd=newStart+currentWinPct;
+    winZone.style.left=newStart+'%';
+    winZone.style.width=currentWinPct+'%';
+  }
+
+  function animate(){
+    if(!S.luckShotActive) return;
+    pos+=speed*dir;
+
+    if(pos>=100){
+      pos=100; dir=-1;
+      passCount++;
+      speed=Math.min(MAX_SPEED, speed+SPEED_INC);
+      shrinkWinZone();
+      // Flash needle red briefly to signal danger
+      needle.style.background='rgba(255,100,100,.9)';
+      setTimeout(()=>{ if(needle) needle.style.background='white'; }, 120);
+      // Update info text
+      const infoEl=document.getElementById('luck-shot-info');
+      if(infoEl) infoEl.textContent=
+        passCount===1 ? '⚠️ Pass 2 — faster now, window moved'
+        : passCount===2 ? '🔴 Pass 3 — getting dangerous'
+        : '💀 Shoot. Now.';
+    }
+    if(pos<=0){
+      pos=0; dir=1;
+      passCount++;
+      speed=Math.min(MAX_SPEED, speed+SPEED_INC);
+      shrinkWinZone();
+      needle.style.background='rgba(255,100,100,.9)';
+      setTimeout(()=>{ if(needle) needle.style.background='white'; }, 120);
+      const infoEl=document.getElementById('luck-shot-info');
+      if(infoEl) infoEl.textContent=
+        passCount===1 ? '⚠️ Pass 2 — faster now, window moved'
+        : passCount===2 ? '🔴 Pass 3 — getting dangerous'
+        : '💀 Shoot. Now.';
+    }
+
+    needle.style.left=pos+'%';
+    S.luckShotRAF=requestAnimationFrame(animate);
+  }
+  S.luckShotRAF=requestAnimationFrame(animate);
+}
+
+function takeLuckShot() {
+  if(!S.luckShotActive) return;
+  S.luckShotActive=false;
+  cancelAnimationFrame(S.luckShotRAF);
+
+  const needle=document.getElementById('luck-needle');
+  const pos=parseFloat(needle.style.left);
+  const won=pos>=S.luckWinStart && pos<=S.luckWinEnd;
+
+  needle.style.background=won?'var(--green)':'var(--red)';
+  needle.style.boxShadow=won?'0 0 16px rgba(0,230,118,.9)':'0 0 16px rgba(255,23,68,.9)';
+
+  document.getElementById('luck-shot-info').innerHTML=won
+    ? `<span style="color:var(--green);font-weight:700">✅ LANDED IN THE WIN ZONE!</span>`
+    : `<span style="color:var(--red);font-weight:700">❌ MISSED THE WINDOW!</span>`;
+
+  document.getElementById('shoot-btn').style.display='none';
+
+  if(!won){
+    S.skills.luck=Math.max(0,S.skills.luck-1);
+    updateHUD();
+  }
+
+  setTimeout(()=>{
+    document.getElementById('luck-shot-wrap').classList.remove('show');
+    if(won) S.luckyWins++;
+    S.luckChallenges++;
+    finishResolution(S.currentCard, won, true, false);
+  }, 900);
+}
+
+function cancelLuckShot() {
+  S.luckShotActive=false;
+  cancelAnimationFrame(S.luckShotRAF);
+  document.getElementById('luck-shot-wrap').classList.remove('show');
+}
+
+// ═══════════════════════════════════════
+// END STATES
+// ═══════════════════════════════════════
+function detectBuild() {
+  const lk=S.luckChallenges, sk=S.skillChallenges, rc=S.resourceChallenges;
+  const total=lk+sk+rc||1;
+  if(lk/total>0.5) return 'luck';
+  if(rc/total>0.4) return 'resources';
+  if(S.dominantSkillUsed) return S.dominantSkillUsed;
+  return 'any';
+}
+
+function getRank(build, score) {
+  const byBuild=RANKS.filter(r=>r.build===build||r.build==='any');
+  const sorted=byBuild.sort((a,b)=>b.minScore-a.minScore);
+  const match=sorted.find(r=>score>=r.minScore);
+  return match||RANKS[RANKS.length-1];
+}
+
+function triggerVictory() {
+  const bonus=S.lives*50+Math.max(0,S.hand.length*10);
+  S.score+=bonus;
+  const build=detectBuild();
+  const rank=getRank(build,S.score);
+
+  document.getElementById('go-title').textContent='🌕 COLONY ESTABLISHED';
+  document.getElementById('go-title').className='go-title victory';
+  document.getElementById('go-emoji').textContent='🚀🌕🏳️';
+  document.getElementById('go-rank').textContent=rank.title;
+  document.getElementById('go-rank-sub').textContent=rank.sub;
+  document.getElementById('go-score').textContent=S.score;
+  document.getElementById('go-narrator').textContent=
+    `You actually did it. ${S.history.filter(Boolean).length} of ${S.round} challenges cleared. ${S.luckyWins} lucky breaks. ${S.cardsPlayed} resource cards played. ${S.nat1Count} spectacular failures. LUNA-7 is… genuinely proud? Mostly surprised.`;
+  populateGoStats();
+  showScreen('screen-gameover');
+  document.getElementById('hand-tray').style.display='none';
+}
+
+function triggerDefeat() {
+  const build=detectBuild();
+  const rank=getRank(build,S.score);
+
+  document.getElementById('go-title').textContent='☠️ MISSION LOST';
+  document.getElementById('go-title').className='go-title defeat';
+  document.getElementById('go-emoji').textContent='💀🌑💀';
+  document.getElementById('go-rank').textContent=rank.title;
+  document.getElementById('go-rank-sub').textContent=rank.sub;
+  document.getElementById('go-score').textContent=S.score;
+  document.getElementById('go-narrator').textContent=
+    `Well. That happened. ${S.history.filter(Boolean).length} survived. ${S.luckyWins} lucky breaks that didn't save you in the end. The Moon wins this one. LUNA-7 has filed the incident report.`;
+  populateGoStats();
+  showScreen('screen-gameover');
+  document.getElementById('hand-tray').style.display='none';
+}
+
+function populateGoStats() {
+  document.getElementById('go-wins').textContent=S.history.filter(Boolean).length;
+  document.getElementById('go-losses').textContent=S.history.filter(v=>!v).length;
+  document.getElementById('go-lucky').textContent=S.luckyWins;
+  document.getElementById('go-cards').textContent=S.cardsPlayed;
+  document.getElementById('go-nat1s').textContent=S.nat1Count;
+  document.getElementById('go-miracles').textContent=S.miracleWins;
+  document.getElementById('go-lives-left').textContent=Math.max(0,S.lives);
+
+  const gp=document.getElementById('go-progress');
+  gp.innerHTML='';
+  S.history.forEach(h=>{
+    const d=document.createElement('div');
+    d.className='prog-dot '+(h?'win':'lose');
+    gp.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════════
+// HELP MODAL
+// ═══════════════════════════════════════
+function openHelp() {
+  document.getElementById('help-modal-backdrop').classList.add('show');
+  // Wire mobile tap toggle on hotspots (runs once, idempotent)
+  if(!window._hspotWired) {
+    window._hspotWired = true;
+    document.querySelectorAll('.hspot').forEach(spot => {
+      spot.addEventListener('click', e => {
+        e.stopPropagation();
+        const wasActive = spot.classList.contains('active');
+        document.querySelectorAll('.hspot').forEach(s => s.classList.remove('active'));
+        if(!wasActive) spot.classList.add('active');
+      });
+    });
+    // Tap outside hotspot closes tooltip
+    document.getElementById('help-modal-backdrop').addEventListener('click', () => {
+      document.querySelectorAll('.hspot').forEach(s => s.classList.remove('active'));
+    });
+  }
+}
+
+function closeHelp(e) {
+  if(e && e.target !== document.getElementById('help-modal-backdrop')) return;
+  document.getElementById('help-modal-backdrop').classList.remove('show');
+}
+
+function switchHelpTab(tab, btn) {
+  document.querySelectorAll('.help-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.help-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('help-'+tab).classList.add('active');
+}
+
+// ═══════════════════════════════════════
+// RESTART
+// ═══════════════════════════════════════
+function restartGame() {
+  initState();
+  ['science','engineering','resources','luck'].forEach(sk=>{
+    document.getElementById('av-'+sk).textContent=1;
+  });
+  document.getElementById('points-left').textContent=5;
+  document.getElementById('launch-btn').disabled=true;
+  document.getElementById('hand-tray').style.display='none';
+  document.getElementById('challenge-modal-backdrop').classList.remove('show');
+  document.getElementById('result-backdrop').classList.remove('show');
+  document.getElementById('expanded-overlay').classList.remove('show');
+  document.getElementById('luck-shot-wrap').classList.remove('show');
+  document.getElementById('tier-transition-backdrop').classList.remove('show');
+  document.getElementById('help-modal-backdrop').classList.remove('show');
+  S._discardSelected = null;
+  showScreen('screen-allocate');
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+window.addEventListener('DOMContentLoaded', ()=>{
+  showScreen('screen-intro');
+});
+</script>
+</body>
+</html>
